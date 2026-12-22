@@ -1,0 +1,273 @@
+{
+  "timer": {
+    "setup": {
+      "errors": {
+        "stageDuration": "Set the stage duration (not 0)",
+        "minutesRange": "Minutes must be between 0 and 120",
+        "secondsRange": "Seconds must be between 0 and 59",
+        "agitationShort": "For stages under 3 minutes do not use agitation for the first/last minute",
+        "agitationInterval": "Agitation interval: 5 to 300 seconds",
+        "agitationDuration": "Agitation duration: 3 to 60 seconds",
+        "agitationDurationGtInterval": "The agitation duration cannot exceed the interval"
+      },
+      "resetToPresetToast": "Settings reset to the B&W preset",
+      "tempEqualToast": "The temperature matches, no correction needed",
+      "tempAdjustedToast": "Times adjusted from {{from}}°C to {{to}}°C",
+      "tempCanceledToast": "Correction cancelled, the original times are back",
+      "selectStageError": "Select at least one stage!",
+      "stageFallback": "Stage {{key}}",
+      "defaultPresetName": "My preset",
+      "stagesSaved": "Stages saved",
+      "stagesCreated": "Stages created",
+      "presetSaved": "Preset saved",
+      "saveError": "Could not save the stages",
+      "groups": {
+        "main": "Main stages",
+        "reversal": "Reversal stages",
+        "e6": "E-6 stages",
+        "c41": "C-41 stages",
+        "final": "Final stages"
+      },
+      "titles": {
+        "edit": "Editing stages",
+        "editWith": "Editing stages: {{name}}",
+        "create": "Creating stages",
+        "createWith": "Creating stages: {{name}}",
+        "runSetup": "Setting up the development process"
+      },
+      "banners": {
+        "fromRecipeTitle": "From the recipe:",
+        "fromRecipeText": "The stages and times are already filled in. You can adjust them before starting.",
+        "editInfo": "The stage setup is saved to the timer preset of this recipe. The changes do not affect the development times (135/120/sheet) of the recipe itself.",
+        "createInfo": "A new timer preset is being created for the recipe. Fill in the stages and times — once saved, the “To the timer” button becomes available."
+      },
+      "processType": "Process type",
+      "processTypeLabel": "Process type:",
+      "resetTitle": "Reset all settings to the B&W preset",
+      "reset": "Reset settings",
+      "resetShort": "Reset",
+      "temperature": {
+        "title": "Temperature correction",
+        "applied": "Applied",
+        "collapse": "Collapse ▲",
+        "expand": "Expand ▼",
+        "base": "Base (from the recipe)",
+        "your": "Your temperature (°C)",
+        "apply": "Apply the correction",
+        "reset": "Reset",
+        "developer": "Developer:",
+        "allStages": "Apply to all stages (stop, fixer, rinse)",
+        "hint": "By default only the developer is corrected — the other stages usually do not depend on temperature."
+      },
+      "push": {
+        "title": "Push/pull: time correction",
+        "applied": "Applied",
+        "collapse": "Collapse ▲",
+        "expand": "Expand ▼",
+        "stops": "Push/pull stops",
+        "factor": "Factor per stop",
+        "factorHint": "1.3 — gentle, 1.4 — normal, 1.5 — strong",
+        "apply": "Apply push/pull",
+        "reset": "Reset corrections",
+        "hint": "Developer: ×{{factor}} to the power of {{stops}}; temperature is taken into account too",
+        "noneToast": "Enter the number of stops",
+        "appliedToast": "Developer time recalculated: {{stops}}"
+      },
+      "extra": {
+        "title": "Additional settings",
+        "autoAdvance": "Advance automatically",
+        "delay": "Delay (seconds)"
+      },
+      "buttons": {
+        "start": "Start the process",
+        "saveAs": "Save as...",
+        "cancel": "Cancel",
+        "save": "Save stages",
+        "saving": "Saving...",
+        "create": "Create stages",
+        "creating": "Creating..."
+      },
+      "savePresetModal": {
+        "title": "Save preset",
+        "newOption": "New personal preset",
+        "nameLabel": "Preset name",
+        "nameRequired": "Enter a preset name",
+        "updateRecipeOption": "Update the preset of recipe “{{name}}”",
+        "updateRecipeHint": "The timer stages of this recipe will be replaced with the current settings.",
+        "recipeFallback": "recipe"
+      },
+      "presets": {
+        "title": "My presets",
+        "open": "My presets",
+        "loading": "Loading presets...",
+        "loadError": "Could not load presets",
+        "empty": "No personal presets yet. Set up the stages and click “Save as...”.",
+        "load": "Load",
+        "loadedToast": "Preset “{{name}}” loaded",
+        "stagesCount": "Stages: {{count}}",
+        "nameLabel": "Preset name",
+        "renameTitle": "Rename preset “{{name}}”",
+        "renamedToast": "Preset name saved",
+        "renameError": "Could not rename the preset",
+        "deleteTitle": "Delete preset “{{name}}”",
+        "deletedToast": "Preset deleted",
+        "deleteError": "Could not delete the preset",
+        "confirmDelete": {
+          "title": "Delete preset?",
+          "message": "Preset “{{name}}” will be deleted. The settings in the form will stay as they are."
+        }
+      },
+      "confirmReset": {
+        "title": "Reset settings",
+        "message": "Are you sure you want to reset all stage settings to the standard black-and-white process? All your changes will be lost.",
+        "confirm": "Reset"
+      }
+    },
+    "stageCard": {
+      "minutes": "Minutes",
+      "seconds": "Seconds",
+      "agitationSettings": "Agitation settings",
+      "agitationType": "Agitation type",
+      "standard": "Standard (periodic)",
+      "rotary": "Rotary (continuous)",
+      "none": "No agitation (stand development)",
+      "interval": "Interval (sec)",
+      "duration": "Duration (sec)",
+      "firstMinute": "First minute (sec)",
+      "lastMinute": "Last minute (sec)",
+      "noneHint": "The agitation runs continuously through the whole stage. No additional parameters are required."
+    },
+    "processDescriptions": {
+      "bw": "Classic black-and-white development",
+      "bw_reversal": "Reversal black-and-white development",
+      "e6": "Slide film development",
+      "c41": "Color negative development"
+    },
+    "run": {
+      "title": "Timer",
+      "noAgitation": "No-agitation mode (stand development)",
+      "agitationParams": "Agitation parameters:",
+      "type": "Type:",
+      "rotary": "Rotary (continuous)",
+      "standard": "Standard",
+      "firstAgitation": "First agitation:",
+      "interval": "Interval:",
+      "every": "every {{value}} s",
+      "duration": "Duration:",
+      "finalAgitation": "Final agitation:",
+      "lastSeconds": "last {{value}} s",
+      "continuous": "Agitation:",
+      "continuousAll": "continuously through the stage",
+      "seconds": "{{value}} s",
+      "close": "Close",
+      "backToSetup": "Back to the setup",
+      "resumePrompt": {
+        "title": "Unfinished process found",
+        "message": "Stage “{{stage}}” ({{current}} of {{total}}), {{time}} left. Continue from the saved point or start over?",
+        "continue": "Continue process",
+        "restart": "Start over",
+        "toSetup": "Back to setup"
+      },
+      "stageOf": "Stage {{current}} of {{total}}",
+      "stageDuration": "Stage duration:",
+      "elapsed": "Elapsed: {{value}}",
+      "constantAgitation": "Constant agitation (rotary)",
+      "agitate": "Agitate the solution!",
+      "finish": "Finish",
+      "nextStage": "Next stage",
+      "pause": "Pause",
+      "start": "Start",
+      "autoAdvancePaused": "Auto-advance is paused",
+      "autoStartIn": "Automatic start in {{count}} s",
+      "autoNextIn": "Automatic advance in {{count}} s",
+      "resumeAuto": "Resume auto-advance",
+      "pauseAuto": "Pause auto-advance",
+      "completed": "The development process is complete!",
+      "unknownProcess": "Unknown process"
+    },
+    "presetNames": {
+      "bw": "Black and white",
+      "bw_reversal": "B&W reversal",
+      "e6": "E-6 (Slide)",
+      "c41": "C-41 (Negative)"
+    },
+    "stageNames": {
+      "preSoak": {
+        "name": "Pre-soak",
+        "description": "Equalizes the film temperature"
+      },
+      "developer": {
+        "name": "Developer",
+        "description": "Main development stage"
+      },
+      "stopBath": {
+        "name": "Stop bath",
+        "description": "Stops development"
+      },
+      "fixer": {
+        "name": "Fixer",
+        "description": "Fixes the image"
+      },
+      "wash": {
+        "name": "Wash after fixer",
+        "description": "Removes fixer residue"
+      },
+      "washAfterFix": {
+        "name": "Wash after fixer",
+        "description": "Preparation for bleaching"
+      },
+      "bleach": {
+        "name": "Bleach",
+        "description": "For reversal processing"
+      },
+      "reexposure": {
+        "name": "Re-exposure",
+        "description": "To create a positive"
+      },
+      "redevelopment": {
+        "name": "Redevelopment",
+        "description": "For reversal processing"
+      },
+      "secondFixer": {
+        "name": "Second fixer",
+        "description": "Fixer after redevelopment"
+      },
+      "firstFixer": {
+        "name": "First fixer"
+      },
+      "firstDeveloper": {
+        "name": "First developer (E-6)",
+        "description": "Black-and-white development"
+      },
+      "reversalBath": {
+        "name": "Reversal bath (E-6)",
+        "description": "Preparation for color development"
+      },
+      "colorDeveloper": {
+        "name": "Color developer (E-6)",
+        "description": "Color development"
+      },
+      "preBleach": {
+        "name": "Pre-bleach (E-6)",
+        "description": "Preparation for bleaching"
+      },
+      "stabilizer": {
+        "name": "Stabilizer",
+        "description": "Color stabilization"
+      },
+      "hypoClear": {
+        "name": "Hypo Clear",
+        "description": "Speeds up fixer removal"
+      },
+      "finalWash": {
+        "name": "Final wash",
+        "description": "Thorough chemical removal"
+      },
+      "wettingAgent": {
+        "name": "Wetting agent",
+        "description": "Prevents drying marks"
+      }
+    }
+  }
+}
+

@@ -1,0 +1,110 @@
+name: photochem
+
+x-app-env: &app-env
+  DB_PASSWORD: ${DB_PASSWORD}
+  DB_USER: ${DB_USER}
+  DB_NAME: ${DB_NAME}
+  DB_HOST: ${DB_HOST}
+  DB_PORT: ${DB_PORT}
+  APP_ADDRESS: ${APP_ADDRESS}
+  APP_PORT: ${APP_PORT}
+  DEBUG: ${DEBUG}
+  TIME_ZONE: ${TIME_ZONE}
+  PYTHONUNBUFFERED: "1"
+  SUPERUSER_USERNAME: ${SUPERUSER_USERNAME}
+  SUPERUSER_PWD: ${SUPERUSER_PWD}
+  JWT_SECRET: ${JWT_SECRET}
+  REDIS_URL: ${REDIS_URL}
+  EMAIL_BACKEND: ${EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
+  EMAIL_HOST: ${EMAIL_HOST:-}
+  EMAIL_PORT: ${EMAIL_PORT:-25}
+  EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+  EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+  EMAIL_USE_TLS: ${EMAIL_USE_TLS:-False}
+  EMAIL_USE_SSL: ${EMAIL_USE_SSL:-False}
+  DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-photochem@localhost}
+  ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+  SERVER_NAME: ${SERVER_NAME:-photochem}
+
+x-app-build: &app-build
+  context: ..
+  dockerfile: docker/Dockerfile
+  args:
+    http_proxy: ${http_proxy:-}
+    https_proxy: ${https_proxy:-}
+    no_proxy: ${no_proxy:-}
+    APP_VERSION: ${APP_VERSION:-dev}
+
+services:
+
+  db:
+    container_name: ${DB_HOST}
+    image: postgres:17-bookworm
+    restart: always
+    networks: [photochem_network]
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - ./data/pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  photochem:
+    container_name: photochem
+    hostname: ${SERVER_NAME:-photochem}
+    image: photochem
+    restart: unless-stopped
+    networks: [photochem_network]
+    environment: *app-env
+    build: *app-build
+    ports:
+      - "8082:80"
+    volumes:
+      - ./logs/photochem:/app/backend/logs
+    depends_on:
+      db:
+        condition: service_healthy
+      photochem-redis:
+        condition: service_started
+
+  celery-worker:
+    container_name: photochem-celery
+    hostname: ${SERVER_NAME:-photochem}-worker
+    image: photochem
+    restart: unless-stopped
+    networks: [photochem_network]
+    environment: *app-env
+    build: *app-build
+    command: ["worker"]
+    volumes:
+      - ./logs/celery:/app/backend/logs
+    depends_on: [photochem, photochem-redis]
+
+  celery-beat:
+    container_name: photochem-celery-beat
+    hostname: ${SERVER_NAME:-photochem}-beat
+    image: photochem
+    restart: unless-stopped
+    networks: [photochem_network]
+    environment: *app-env
+    build: *app-build
+    command: ["beat"]
+    volumes:
+      - ./logs/celery-beat:/app/backend/logs
+    depends_on: [photochem, photochem-redis]
+
+  photochem-redis:
+    image: redis:7-alpine
+    container_name: photochem-redis
+    restart: unless-stopped
+    volumes:
+      - ./data/redis:/data
+    networks: [photochem_network]
+
+networks:
+  photochem_network:

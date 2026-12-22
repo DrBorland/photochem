@@ -1,0 +1,148 @@
+{
+  "calculators": {
+    "tabs": {
+      "developmentTime": "Development time",
+      "volume": "Solution mixing",
+      "temperature": "Temperature correction",
+      "exposure": "Exposure",
+      "pushPull": "Push/pull"
+    },
+    "filmTypes": {
+      "bw": "Black and white",
+      "color": "Color"
+    },
+    "volumeParts": {
+      "part1": "Part 1",
+      "part2": "Part 2",
+      "part3": "Part 3"
+    },
+    "development": {
+      "title": "Development time calculator",
+      "resultTitle": "Recommended development time",
+      "forTemp": "for a temperature of 20 °C",
+      "instruction": "Instructions:",
+      "step1": "Cut off the exposed tip of the film",
+      "step2": "Dip it halfway into the working developer solution",
+      "step3": "Start the stopwatch",
+      "step4": "When the wet and dry parts match in color, note the time",
+      "tipLabel": "Tip:",
+      "tip": "For accuracy, repeat the measurement 2-3 times",
+      "label": "Color match time (seconds):",
+      "placeholder": "For example: 45",
+      "calculate": "Calculate the time",
+      "errors": {
+        "notNumber": "Please enter a numeric time value",
+        "positive": "The time must be a positive number"
+      }
+    },
+    "exposure": {
+      "title": "Exposure calculator",
+      "current": "Current exposure",
+      "exposure": "Exposure:",
+      "aperture": "Aperture:",
+      "shutter": "Shutter speed:",
+      "exposureCompensation": "Exposure compensation:",
+      "equivalents": "Equivalent exposure pairs",
+      "apertureLabel": "Aperture (ƒ/)",
+      "shutterLabel": "Shutter speed",
+      "isoLabel": "ISO sensitivity",
+      "evLabel": "Exposure compensation (EV)",
+      "reciprocityTitle": "Reciprocity failure correction",
+      "reciprocityIntro": "Compensation for the film losing sensitivity on long exposures:",
+      "reciprocity1": "from 1/4 to 1 second - correction <strong>0.25 EV</strong>",
+      "reciprocity2": "from 2 to 8 seconds - correction <strong>0.5 EV</strong>",
+      "reciprocity3": "from 15 to 30 seconds - correction <strong>1 EV</strong>",
+      "reciprocity4": "from 60 to 120 seconds - correction <strong>1.5 EV</strong>",
+      "reciprocity5": "more than 120 seconds - correction <strong>2 EV</strong>",
+      "calculate": "Calculate the exposure",
+      "seconds": "{{value}} s",
+      "fractionSeconds": "1/{{fraction}} s",
+      "errors": {
+        "aperture": "The aperture must be a positive number",
+        "shutter": "Enter a valid shutter speed",
+        "iso": "The ISO must be a positive number"
+      }
+    },
+    "shutterInput": {
+      "seconds": "Seconds",
+      "unit": "s"
+    },
+    "temperature": {
+      "title": "Development time temperature correction",
+      "resultTitle": "The development time at {{temperature}} °C is",
+      "source": "Source time: <strong>{{time}}</strong> at <strong>{{base}}</strong> °C",
+      "filmType": "Film type: {{value}}",
+      "noteLabel": "Note:",
+      "note": "For color films temperature accuracy is critical!",
+      "baseTimeLabel": "Standard development time (minutes):",
+      "baseTimePlaceholder": "For example: {{value}}",
+      "filmTypeLabel": "Film type:",
+      "baseTempLabel": "Standard temperature (°C):",
+      "baseTempPlaceholder": "For example: {{value}}",
+      "targetTempLabel": "Desired temperature (°C):",
+      "targetTempPlaceholder": "For example: {{value}}",
+      "calculate": "Recalculate the time",
+      "errors": {
+        "notNumber": "The time must be a positive number",
+        "tempsNotNumber": "Temperatures must be numeric values"
+      }
+    },
+    "volume": {
+      "title": "Solution mixing calculator",
+      "resultTitle": "Mixing result",
+      "result": "To get <strong>{{volume}} ml</strong> of working solution at a ratio of <strong>{{proportion}}</strong>, mix the components in the following volumes:",
+      "ml": "{{value}} ml",
+      "sum": "* Total: {{sum}} ml (rounding error {{error}} ml)",
+      "subtitle": "Enter the component proportions and the desired volume of the ready solution.",
+      "tipLabel": "Tip:",
+      "tip": "Use a graduated cylinder to measure the volumes precisely",
+      "finalVolumeLabel": "Ready solution volume (ml):",
+      "calculate": "Calculate the volumes",
+      "errors": {
+        "positive": "The final volume must be a positive number",
+        "onePart": "At least one part must be greater than zero"
+      }
+    },
+    "pushPull": {
+      "title": "Push/pull calculator",
+      "noteLabel": "Note:",
+      "note": "Push means shooting at an EI above nominal (underexposure) and developing longer; pull is the opposite. Time grows as k^stops.",
+      "filmIsoLabel": "Nominal film ISO",
+      "shotEiLabel": "Shooting EI (the speed you actually metered at)",
+      "stopsHint": "Against nominal: {{stops}} stops (EI {{ei}})",
+      "stopsHintUnknown": "Enter ISO and EI to see the number of stops",
+      "baseTimeLabel": "Standard development time (MM:SS)",
+      "baseTimePlaceholder": "For example: 10:00",
+      "factorLabel": "Factor per stop",
+      "factorHint": "How much time each push stop adds: 1.3 — gentle, 1.4 — normal, 1.5 — strong.",
+      "factors": {
+        "soft": "Gentle {{value}}",
+        "normal": "Normal {{value}}",
+        "hard": "Strong {{value}}"
+      },
+      "filmLabel": "Film (for the recipe)",
+      "filmPlaceholder": "For example: HP5 Plus",
+      "developerLabel": "Developer (for the recipe)",
+      "developerPlaceholder": "For example: D-76",
+      "dilutionLabel": "Dilution (for the recipe)",
+      "dilutionPlaceholder": "For example: 1+1",
+      "calculate": "Calculate the time",
+      "resultTitle": "Development time with {{stops}} correction",
+      "resultTitleNone": "Development time without correction",
+      "resultSource": "{{time}} at ISO {{iso}}, EI {{ei}}: {{factor}}^stops = ×{{ratio}}",
+      "warnings": {
+        "push": "Push eats shadows: shadow detail is gone for good, grain and contrast grow. Check the first roll on a frame or two.",
+        "pull": "Pull lowers contrast and density: a thinner negative with cleaner shadows. Just don't underexpose."
+      },
+      "saveAsRecipe": "Save as a recipe",
+      "recipeNote": "Push/pull {{stops}}, EI {{ei}}",
+      "errors": {
+        "iso": "ISO must be a positive number",
+        "ei": "EI must be a positive number",
+        "time": "Enter the time as MM:SS, for example 10:00",
+        "factor": "The factor must be greater than 1"
+      }
+    }
+  }
+}
+

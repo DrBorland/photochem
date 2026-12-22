@@ -1,0 +1,118 @@
+{% extends "notifications/emails/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Сводка запаса Photochem" %}{% endblock %}
+{% block preheader %}{{ period_label }}: {{ filtered_summary }}{% endblock %}
+{% block content %}
+  <div style="font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;">{{ period_label }}</div>
+  <h1 style="margin:8px 0 18px;font-size:26px;line-height:1.2;color:#111827;">{% translate "Сводка запаса" %}</h1>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 22px;">
+    <tr>
+      <td width="50%" style="padding:0 6px 0 0;vertical-align:top;">
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:14px;">
+          <div style="color:#1d4ed8;font-size:12px;font-weight:700;text-transform:uppercase;">{% translate "Плёнки" %}</div>
+          <div style="color:#111827;font-size:24px;font-weight:800;margin-top:4px;">{{ film_summary.positions }}</div>
+          <div style="color:#475569;font-size:12px;">{% blocktranslate count counter=film_summary.positions %}{{ counter }} позиция{% plural %}{{ counter }} позиций{% endblocktranslate %} · {% blocktranslate count counter=film_summary.units %}{{ counter }} катушка{% plural %}{{ counter }} катушек{% endblocktranslate %}</div>
+          {% if include_value %}<div style="color:#475569;font-size:12px;margin-top:4px;">{{ film_summary.value }} {{ currency_symbol }}</div>{% endif %}
+        </div>
+      </td>
+      <td width="50%" style="padding:0 0 0 6px;vertical-align:top;">
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:14px;">
+          <div style="color:#15803d;font-size:12px;font-weight:700;text-transform:uppercase;">{% translate "Химикаты" %}</div>
+          <div style="color:#111827;font-size:24px;font-weight:800;margin-top:4px;">{{ chemical_summary.positions }}</div>
+          <div style="color:#475569;font-size:12px;">{% blocktranslate count counter=chemical_summary.positions %}{{ counter }} позиция{% plural %}{{ counter }} позиций{% endblocktranslate %}</div>
+          {% if include_value %}<div style="color:#475569;font-size:12px;margin-top:4px;">{{ chemical_summary.value }} {{ currency_symbol }}</div>{% endif %}
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  {% if include_value %}
+    <div style="margin:-6px 0 20px;color:#475569;font-size:13px;">
+      {% translate "Всего по запасу:" %} <strong style="color:#111827;">{{ total_value }} {{ currency_symbol }}</strong>
+    </div>
+  {% endif %}
+  {% if include_attention and attention %}
+    <h2 style="margin:0 0 10px;font-size:17px;color:#111827;">{% translate "Требует внимания" %}</h2>
+    {% for alert in attention %}
+      <div style="border-left:4px solid {% if alert.tone == 'danger' %}#dc2626{% elif alert.tone == 'dark' %}#374151{% else %}#d97706{% endif %};background:#fffbeb;border-radius:6px;padding:12px 14px;margin:0 0 10px;">
+        <div style="font-size:13px;font-weight:800;color:#111827;margin-bottom:7px;">{{ alert.title }}</div>
+        {% for item in alert.items %}
+          <div style="background:#ffffff;border:1px solid #f1f5f9;border-radius:5px;padding:7px 9px;margin:0 0 5px;">
+            <div style="font-size:12px;font-weight:700;color:#111827;">{{ item.label }}{% if item.count > 1 %} ×{{ item.count }}{% endif %}</div>
+            <div style="font-size:11px;color:#64748b;line-height:1.4;margin-top:2px;">{{ item.meta }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+
+  {% if include_films %}
+    <h2 style="margin:22px 0 10px;font-size:17px;color:#111827;">{% translate "Плёнки" %}</h2>
+    {% if film_groups %}
+      {% for group in film_groups %}
+        <div style="margin:0 0 16px;">
+          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:8px 10px;margin:0 0 8px;">
+            <span style="font-size:13px;font-weight:800;color:#1d4ed8;">{% blocktranslate with format=group.title %}Формат {{ format }}{% endblocktranslate %}</span>
+            <span style="font-size:12px;color:#475569;"> — {% blocktranslate count counter=group.positions %}{{ counter }} позиция{% plural %}{{ counter }} позиций{% endblocktranslate %} · {% blocktranslate count counter=group.units %}{{ counter }} катушка{% plural %}{{ counter }} катушек{% endblocktranslate %}</span>
+          </div>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;font-size:12px;">
+            <tr style="background:#f8fafc;color:#475569;text-align:left;">
+              <th style="border-bottom:1px solid #e2e8f0;padding:7px 6px;">{% translate "Название" %}</th>
+              <th style="border-bottom:1px solid #e2e8f0;padding:7px 6px;">{% translate "Тип · Цвет" %}</th>
+              <th style="border-bottom:1px solid #e2e8f0;padding:7px 6px;">ISO</th>
+              <th style="border-bottom:1px solid #e2e8f0;padding:7px 6px;">{% translate "Кол-во" %}</th>
+              <th style="border-bottom:1px solid #e2e8f0;padding:7px 6px;">{% translate "Годен до" %}</th>
+            </tr>
+            {% for film in group.rows %}
+              <tr>
+                <td style="border-bottom:1px solid #f1f5f9;padding:7px 6px;color:#111827;font-weight:600;">{{ film.name }}</td>
+                <td style="border-bottom:1px solid #f1f5f9;padding:7px 6px;color:#475569;">{{ film.type }} · {{ film.color }}</td>
+                <td style="border-bottom:1px solid #f1f5f9;padding:7px 6px;color:#475569;">{{ film.iso }}</td>
+                <td style="border-bottom:1px solid #f1f5f9;padding:7px 6px;color:#475569;">{{ film.quantity }} {% translate "шт." %}</td>
+                <td style="border-bottom:1px solid #f1f5f9;padding:7px 6px;color:{% if film.expired %}#dc2626{% else %}#475569{% endif %};">{{ film.expiry }}</td>
+              </tr>
+            {% endfor %}
+          </table>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="color:#64748b;font-size:13px;">{% translate "Плёнок пока нет." %}</p>
+    {% endif %}
+  {% endif %}
+
+  {% if include_chemicals %}
+    <h2 style="margin:22px 0 10px;font-size:17px;color:#111827;">{% translate "Химикаты" %}</h2>
+    {% if chemicals %}
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;font-size:12px;">
+        <tr style="background:#f8fafc;color:#475569;text-align:left;">
+          <th style="border-bottom:1px solid #e2e8f0;padding:7px 6px;">{% translate "Название" %}</th>
+          <th style="border-bottom:1px solid #e2e8f0;padding:7px 6px;">{% translate "Тип" %}</th>
+          <th style="border-bottom:1px solid #e2e8f0;padding:7px 6px;">{% translate "Состояние" %}</th>
+          <th style="border-bottom:1px solid #e2e8f0;padding:7px 6px;">{% translate "Остаток" %}</th>
+          <th style="border-bottom:1px solid #e2e8f0;padding:7px 6px;">{% translate "Срок" %}</th>
+        </tr>
+        {% for chemical in chemicals %}
+          <tr>
+            <td style="border-bottom:1px solid #f1f5f9;padding:7px 6px;color:#111827;font-weight:600;">{{ chemical.name }}{% if chemical.brand %}<div style="font-size:10px;color:#94a3b8;font-weight:400;">{{ chemical.brand }}</div>{% endif %}</td>
+            <td style="border-bottom:1px solid #f1f5f9;padding:7px 6px;color:#475569;">{{ chemical.type }}</td>
+            <td style="border-bottom:1px solid #f1f5f9;padding:7px 6px;color:#475569;">{{ chemical.state }}{% if chemical.solution %} · {{ chemical.solution }}{% endif %}</td>
+            <td style="border-bottom:1px solid #f1f5f9;padding:7px 6px;color:#475569;">{{ chemical.quantity }}<div style="font-size:10px;color:#94a3b8;">{{ chemical.remaining }}</div></td>
+            <td style="border-bottom:1px solid #f1f5f9;padding:7px 6px;color:{% if chemical.expired %}#dc2626{% else %}#475569{% endif %};">{{ chemical.expiry }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p style="color:#64748b;font-size:13px;">{% translate "Химикатов пока нет." %}</p>
+    {% endif %}
+  {% endif %}
+
+  <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:24px 0 0;">
+    <tr>
+      <td style="background:#2563eb;border-radius:6px;">
+        <a href="{{ site_url }}" style="display:inline-block;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:11px 18px;">{% translate "Открыть Photochem" %}</a>
+      </td>
+    </tr>
+  </table>
+{% endblock %}

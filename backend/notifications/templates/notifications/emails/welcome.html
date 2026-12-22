@@ -1,0 +1,32 @@
+{% extends "notifications/emails/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Добро пожаловать в Photochem" %}{% endblock %}
+{% block preheader %}{% translate "Короткий старт в Photochem" %}{% endblock %}
+{% block content %}
+  <h1 style="margin:0 0 14px;font-size:26px;line-height:1.2;color:#111827;">{% blocktranslate %}Здравствуйте, {{ display_name }}!{% endblocktranslate %}</h1>
+  <p style="margin:0 0 14px;color:#475569;font-size:14px;line-height:1.6;">
+    {% translate "Добро пожаловать в Photochem — приложение для аналоговых фотографов." %}
+  </p>
+  <p style="margin:0 0 8px;color:#475569;font-size:14px;line-height:1.6;">{% translate "Что здесь можно делать:" %}</p>
+  <ul style="margin:0 0 18px;padding-left:20px;color:#475569;font-size:14px;line-height:1.7;">
+    <li>{% translate "Вести библиотеку рецептов проявки: плёнка, проявитель, время." %}</li>
+    <li>{% translate "Считать время с поправкой на температуру." %}</li>
+    <li>{% translate "Использовать таймер с подсказками по агитации." %}</li>
+    <li>{% translate "Учитывать плёнки и химикаты, следить за остатками и сроками." %}</li>
+  </ul>
+  <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 18px;">
+    <tr>
+      <td style="background:#2563eb;border-radius:6px;">
+        <a href="{{ site_url }}" style="display:inline-block;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:11px 18px;">{% translate "Открыть Photochem" %}</a>
+      </td>
+    </tr>
+  </table>
+  <p style="margin:0;color:#94a3b8;font-size:12px;line-height:1.5;">
+    {% translate "Если будут вопросы или предложения — просто ответьте на это письмо." %}
+  </p>
+{% endblock %}
+{% block footer %}
+{% translate "Вы зарегистрировались в Photochem. Настроить уведомления можно в" %}
+<a href="{{ settings_url }}" style="color:#2563eb;text-decoration:none;">{% translate "профиле" %}</a>.
+{% endblock %}
+

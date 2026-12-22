@@ -1,0 +1,404 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "viewport": { "width": 1600, "height": 1000 },
+  "outDir": "../public/content/ru/features/images",
+  "shots": [
+    {
+      "file": "films-list.png",
+      "url": "/films",
+      "actions": [{ "waitFor": "#films-table tbody tr" }]
+    },
+    {
+      "file": "films-filters.png",
+      "url": "/films?color_type=bw&format=135",
+      "actions": [{ "waitFor": "#films-filters-panel .card-body" }],
+      "clip": { "selector": "#films-filters-panel", "padding": 8 }
+    },
+    {
+      "file": "films-form.png",
+      "url": "/films/new",
+      "actions": [{ "waitFor": "form" }]
+    },
+
+    {
+      "file": "knowledge-list.png",
+      "url": "/knowledge/cameras",
+      "actions": [{ "waitFor": "#knowledge-table tbody tr" }]
+    },
+    {
+      "file": "knowledge-camera-form.png",
+      "url": "/knowledge/cameras",
+      "actions": [
+        { "waitFor": "#knowledge-table tbody tr" },
+        {
+          "eval": "(() => { const rows = [...document.querySelectorAll('#knowledge-table tbody tr')]; const row = rows.find((tr) => (tr.querySelector('td .fw-semibold')?.innerText || '').trim() === 'Nikon FM2'); if (!row) return false; const edit = row.querySelector('a.btn-outline-primary, button.btn-outline-primary'); if (!edit) return false; edit.click(); return true; })()",
+          "after": 2000
+        },
+        { "waitFor": "input#name", "timeout": 8000 },
+        { "waitFor": "textarea#notes", "timeout": 8000 }
+      ],
+      "clip": { "union": ["h2", "form"], "padding": 12 }
+    },
+    {
+      "file": "knowledge-form.png",
+      "url": "/knowledge/lenses/new",
+      "actions": [{ "waitFor": "input#name" }]
+    },
+    {
+      "file": "knowledge-detail.png",
+      "url": "/knowledge/cameras",
+      "actions": [
+        { "waitFor": "#knowledge-table tbody tr" },
+        {
+          "eval": "(() => { const link = [...document.querySelectorAll('#knowledge-table tbody tr td a')].find((a) => (a.textContent || '').trim() === 'Nikon FM2'); if (!link) return false; link.click(); return true; })()",
+          "after": 2000
+        },
+        { "waitFor": "div.container h2", "timeout": 8000 }
+      ]
+    },
+    {
+      "file": "knowledge-import.png",
+      "url": "/knowledge/cameras",
+      "actions": [
+        { "clickText": ["Импорт", "Import"] },
+        { "waitFor": ".modal.show" }
+      ],
+      "clip": { "selector": ".modal.show .modal-content", "padding": 8 }
+    },
+    {
+      "file": "knowledge-merge.png",
+      "url": "/knowledge/cameras",
+      "actions": [{ "waitFor": "#knowledge-table tbody tr" }],
+      "clip": { "union": ["#knowledge-table thead th:first-child", "#knowledge-table tbody tr:has(.btn-link) td:first-child"], "padding": 8 }
+    },
+    {
+      "file": "knowledge-rename.png",
+      "url": "/knowledge/cameras",
+      "actions": [
+        { "waitFor": "#knowledge-table tbody tr" },
+        {
+          "eval": "(() => { const rows = [...document.querySelectorAll('#knowledge-table tbody tr')]; const row = rows.find((tr) => (tr.querySelector('td .fw-semibold')?.innerText || '').trim() === 'Nikon FM2'); if (!row) return false; const edit = row.querySelector('a.btn-outline-primary, button.btn-outline-primary'); if (!edit) return false; edit.click(); return true; })()",
+          "after": 2000
+        },
+        { "waitFor": "input#name", "timeout": 8000 },
+        { "fill": { "selector": "input#name", "value": "Nikon FM2 (чёрная)" }, "after": 1500 },
+        { "waitFor": "#knowledge-rename-block", "timeout": 8000 }
+      ],
+      "clip": { "selector": "#knowledge-rename-block", "padding": 12 }
+    },
+    {
+      "file": "knowledge-developers.png",
+      "url": "/knowledge/developers",
+      "actions": [{ "waitFor": "#knowledge-reference-table tbody tr" }]
+    },
+    {
+      "file": "knowledge-developers-filters.png",
+      "url": "/knowledge/developers",
+      "actions": [{ "waitFor": "#knowledge-reference-filters-panel .card-body" }],
+      "clip": { "selector": "#knowledge-reference-filters-panel", "padding": 8 }
+    },
+    {
+      "file": "knowledge-developer-form.png",
+      "url": "/knowledge/developers/new",
+      "actions": [{ "waitFor": "textarea#reference-notes" }]
+    },
+    {
+      "file": "knowledge-films.png",
+      "url": "/knowledge/films",
+      "actions": [{ "waitFor": "#knowledge-reference-table tbody tr" }]
+    },
+    {
+      "file": "knowledge-film-form.png",
+      "url": "/knowledge/films/new",
+      "actions": [{ "waitFor": "textarea#reference-notes" }]
+    },
+    {
+      "file": "knowledge-labs.png",
+      "url": "/knowledge/labs",
+      "actions": [{ "waitFor": "#knowledge-reference-table tbody tr" }]
+    },
+    {
+      "file": "knowledge-lab-form.png",
+      "url": "/knowledge/labs",
+      "actions": [
+        { "waitFor": "#knowledge-reference-table tbody tr" },
+        {
+          "eval": "(() => { const names = ['Фотолаборатория «Плёнка»', '“Plenka” photo lab']; const rows = [...document.querySelectorAll('#knowledge-reference-table tbody tr')]; const row = rows.find((tr) => names.includes((tr.querySelector('td a.fw-semibold')?.innerText || '').trim())); if (!row) return false; const edit = row.querySelector('a.btn-outline-primary, button.btn-outline-primary'); if (!edit) return false; edit.click(); return true; })()",
+          "after": 2000
+        },
+        { "waitFor": "input#reference-name", "timeout": 8000 },
+        { "waitFor": "textarea#reference-notes", "timeout": 8000 }
+      ],
+      "clip": { "union": ["h2", "form"], "padding": 12 }
+    },
+    {
+      "file": "knowledge-lab-detail.png",
+      "url": "/knowledge/labs",
+      "actions": [
+        { "waitFor": "#knowledge-reference-table tbody tr" },
+        {
+          "eval": "(() => { const names = ['Фотолаборатория «Плёнка»', '“Plenka” photo lab']; const link = [...document.querySelectorAll('#knowledge-reference-table tbody tr td a.fw-semibold')].find((a) => names.includes((a.textContent || '').trim())); if (!link) return false; link.click(); return true; })()",
+          "after": 2000
+        },
+        { "waitFor": "div.container h2", "timeout": 8000 }
+      ]
+    },
+    {
+      "file": "knowledge-stock-badge.png",
+      "url": "/knowledge/films",
+      "actions": [{ "waitFor": "#knowledge-reference-table .film-stock-badges .badge" }],
+      "clip": {
+        "selector": "#knowledge-reference-table tbody tr:has(.film-stock-badges)",
+        "padding": 8
+      }
+    },
+    {
+      "file": "knowledge-prefill.png",
+      "url": "/knowledge/films/new?name=Ilford%20HP5%20Plus%20400",
+      "actions": [
+        { "waitFor": ".alert-info", "timeout": 8000 }
+      ],
+      "clip": { "selector": "form", "padding": 8 }
+    },
+
+    {
+      "file": "scans-list.png",
+      "url": "/catalog",
+      "actions": [{ "waitFor": "#scans-table tbody tr" }]
+    },
+    {
+      "file": "scans-form.png",
+      "url": "/catalog/new",
+      "actions": [{ "waitFor": "form" }]
+    },
+    {
+      "file": "scans-filters.png",
+      "url": "/catalog?camera=Nikon%20FM2",
+      "actions": [{ "waitFor": "#scans-filters-panel .card-body" }],
+      "clip": { "selector": "#scans-filters-panel", "padding": 8 }
+    },
+
+    {
+      "file": "chemicals-list.png",
+      "url": "/chemicals",
+      "actions": [{ "waitFor": "#chemicals-table tbody tr" }]
+    },
+    {
+      "file": "chemicals-form.png",
+      "url": "/chemicals/new",
+      "actions": [{ "waitFor": "form" }]
+    },
+    {
+      "file": "chemicals-filters.png",
+      "url": "/chemicals",
+      "actions": [{ "waitFor": "#chemicals-filters-panel .card-body" }],
+      "clip": { "selector": "#chemicals-filters-panel", "padding": 8 }
+    },
+    {
+      "file": "chemicals-use-modal.png",
+      "url": "/chemicals",
+      "actions": [
+        { "waitFor": "#chemicals-table tbody tr" },
+        { "click": "#chemicals-table tbody tr:first-child .btn-outline-success" },
+        { "waitFor": ".modal.show" }
+      ],
+      "clip": { "selector": ".modal.show .modal-content", "padding": 8 }
+    },
+
+    {
+      "file": "devchart-list.png",
+      "url": "/devchart",
+      "actions": [{ "waitFor": "#recipes-table tbody tr" }]
+    },
+    {
+      "file": "devchart-form-new.png",
+      "url": "/recipes/new",
+      "actions": [{ "waitFor": "form" }]
+    },
+    {
+      "file": "devchart-form-push-fields.png",
+      "url": "/recipes/new",
+      "actions": [
+        { "waitFor": "#recipe-conditions" },
+        { "fill": { "selector": "#recipe-conditions input[name=\"shot_iso\"]", "value": "1600" }, "after": 200 },
+        { "fill": { "selector": "#recipe-conditions input[name=\"push_stops\"]", "value": "2" }, "after": 400 }
+      ],
+      "clip": { "selector": "#recipe-conditions", "padding": 8 }
+    },
+
+    {
+      "file": "devchart-form-stages-preview.png",
+      "url": "/recipes/new",
+      "actions": [
+        { "waitFor": "input[name=\"time_135\"]" },
+        { "fill": { "selector": "input[name=\"time_135\"]", "value": "9:00" }, "after": 900 },
+        { "waitFor": "#recipe-stages-preview table" }
+      ],
+      "clip": { "selector": "#recipe-stages-preview", "padding": 8 }
+    },
+    {
+      "file": "devchart-filters.png",
+      "url": "/devchart?type=bw",
+      "actions": [{ "waitFor": "#recipes-filters-panel .card-body" }],
+      "clip": { "selector": "#recipes-filters-panel", "padding": 8 }
+    },
+    {
+      "file": "devchart-detail.png",
+      "url": "/devchart",
+      "actions": [
+        { "waitFor": "#recipes-table tbody tr" },
+        { "clickText": ["Tri-X + D-76"], "after": 2500 }
+      ]
+    },
+
+    { "file": "timer-setup.png", "url": "/timer-setup" },
+    {
+      "file": "timer.png",
+      "url": "/timer-setup",
+      "actions": [
+        { "clickText": ["Запуск процесса", "Start the process"], "after": 1500 },
+        { "waitFor": ".display-2" },
+        { "click": ".btn-primary", "after": 1800 }
+      ]
+    },
+    {
+      "file": "timer-format-modal.png",
+      "url": "/devchart",
+      "actions": [
+        { "waitFor": "#recipes-table tbody tr" },
+        { "clickText": ["Tri-X + D-76"], "after": 2500 },
+        { "clickText": ["В таймер", "To the timer", "Open in the timer"] },
+        { "waitFor": ".modal.show" }
+      ],
+      "clip": { "selector": ".modal.show .modal-content", "padding": 8 }
+    },
+    {
+      "file": "timer-save-preset.png",
+      "url": "/timer-setup",
+      "actions": [
+        { "clickText": ["Сохранить как...", "Save as..."] },
+        { "waitFor": "#save-preset-modal .modal-content" }
+      ],
+      "clip": { "selector": "#save-preset-modal .modal-content", "padding": 8 }
+    },
+    {
+      "file": "timer-presets.png",
+      "url": "/timer-setup",
+      "actions": [
+        { "click": "#timer-open-presets" },
+        { "waitFor": "#timer-presets-modal .modal-content" }
+      ],
+      "clip": { "selector": "#timer-presets-modal .modal-content", "padding": 8 }
+    },
+    {
+      "file": "timer-temperature-panel.png",
+      "url": "/timer-setup",
+      "actions": [
+        { "clickText": ["Температурная коррекция", "Temperature correction"] }
+      ]
+    },
+    {
+      "file": "timer-stage-agitation.png",
+      "url": "/timer-setup",
+      "actions": [
+        { "waitFor": "#stage-developer" },
+        {
+          "eval": "(() => { const el = document.querySelector('#stage-developer'); if (!el) return false; el.scrollIntoView({ block: 'center' }); return true; })()",
+          "after": 500
+        }
+      ],
+      "clip": { "selector": "#stage-developer", "padding": 8 }
+    },
+    {
+      "file": "timer-auto-advance.png",
+      "url": "/timer-setup",
+      "actions": [{ "scroll": 420 }]
+    },
+
+    {
+      "file": "calc-dev-time.png",
+      "url": "/calc/development",
+      "actions": [
+        { "waitFor": "button.btn-primary.w-100" },
+        { "fill": { "selector": ".card-body input.form-control", "value": "45" }, "after": 300 },
+        { "click": "button.btn-primary.w-100", "after": 700 }
+      ],
+      "fullPage": true
+    },
+    {
+      "file": "calc-volume-mixer.png",
+      "url": "/calc/volume",
+      "actions": [
+        { "waitFor": "button.btn-primary.w-100" },
+        { "fill": { "selector": ".card-body input.form-control", "values": ["1", "2", "0", "1000"] }, "after": 300 },
+        { "click": "button.btn-primary.w-100", "after": 700 }
+      ],
+      "fullPage": true
+    },
+    {
+      "file": "calc-temp-correction.png",
+      "url": "/calc/temperature",
+      "actions": [
+        { "waitFor": "button.btn-primary.w-100" },
+        { "fill": { "selector": ".card-body input.form-control", "values": ["8.5", "20", "24"] }, "after": 300 },
+        { "click": "button.btn-primary.w-100", "after": 700 }
+      ],
+      "fullPage": true
+    },
+    {
+      "file": "calc-exposure.png",
+      "url": "/calc/exposure",
+      "actions": [
+        { "waitFor": "button.btn-primary.w-100" },
+        { "fill": { "selector": ".card-body input.form-control", "values": ["125", "400", "0"] }, "after": 300 },
+        { "click": "button.btn-primary.w-100", "after": 700 }
+      ],
+      "fullPage": true
+    },
+
+    {
+      "file": "devchart-push-badge.png",
+      "url": "/devchart?push=push",
+      "actions": [{ "waitFor": "#recipes-table tbody tr" }],
+      "clip": {
+        "union": ["#recipes-table thead", "#recipes-table tbody tr:first-child"],
+        "padding": 6
+      }
+    },
+
+    {
+      "file": "scans-form-ei.png",
+      "url": "/catalog/new",
+      "actions": [{ "waitFor": "#scan-ei-field input" }],
+      "clip": { "selector": "#scan-ei-field", "padding": 8 }
+    },
+
+    {
+      "file": "calc-push-pull.png",
+      "url": "/calc/pushPull",
+      "actions": [
+        { "waitFor": "#push-pull-calculate" },
+        { "click": "#push-pull-calculate", "after": 800 }
+      ],
+      "fullPage": true
+    },
+
+    {
+      "file": "timer-push-pull.png",
+      "url": "/timer-setup",
+      "actions": [
+        { "clickText": ["Push/pull: коррекция времени", "Push/pull: time correction"], "after": 500 },
+        { "fill": { "selector": "#push-stops", "value": "2" }, "after": 400 }
+      ],
+      "clip": { "selector": "#timer-push-pull", "padding": 8 }
+    },
+
+    {
+      "file": "../../images/about-main.png",
+      "url": "/",
+      "actions": [{ "waitFor": "section" }],
+      "fullPage": true,
+      "fullPageMaxHeight": 2400
+    }
+  ]
+}

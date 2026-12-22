@@ -1,0 +1,18 @@
+{
+  "about": {
+    "title": "About the project",
+    "breadcrumbsHome": "Help",
+    "home": "Home",
+    "back": "Back",
+    "toHome": "To home",
+    "backAgain": "Go back",
+    "loadError": "Could not load the page content",
+    "notAvailable": "This article is not available in the selected language. Switch the language or add a translation for the article.",
+    "navError": "Navigation error",
+    "linkError": "Could not follow the link",
+    "firstPage": "You are on the first page",
+    "externalLink": "Opening an external link",
+    "imageLoading": "Loading the image..."
+  }
+}
+

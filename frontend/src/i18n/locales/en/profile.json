@@ -1,0 +1,138 @@
+{
+  "profile": {
+    "title": "Profile",
+    "subtitle": "Manage your personal data, time zone and notifications.",
+    "roles": {
+      "admin": "Administrator",
+      "user": "User"
+    },
+    "loading": "Loading…",
+    "emailNotSet": "Email not set",
+    "emailSet": "Set",
+    "emailMissing": "Not set",
+    "usernamePlaceholder": "user",
+    "savedToast": "Changes saved",
+    "timezoneChangedToast": "Time zone changed to {{timezone}}. Do not forget to save.",
+    "stats": {
+      "timezone": "Time zone",
+      "email": "Email"
+    },
+    "personal": {
+      "title": "Personal data",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "emailDirty": "Email changes are not saved — press “Save changes”.",
+      "emailHint": "Notifications will be sent to this address",
+      "username": "Login",
+      "usernameHint": "The login cannot be changed",
+      "emailVerificationHint": "The address is used for sign-in and notifications; it has to be confirmed.",
+      "emailChangeNeedsVerification": "After saving you will need to confirm the new address, otherwise sign-in will be closed."
+    },
+    "region": {
+      "title": "Region and currency"
+    },
+    "timezone": {
+      "title": "Time zone",
+      "label": "Time zone",
+      "detect": "Detect from browser",
+      "detectTitle": "Your browser: {{timezone}}",
+      "hint": "Notifications and the stock digest arrive in this time zone. Browser: <code>{{timezone}}</code>."
+    },
+    "currency": {
+      "title": "Currency",
+      "label": "Display currency",
+      "names": {
+        "RUB": "Russian ruble",
+        "USD": "US dollar",
+        "EUR": "Euro"
+      },
+      "hint": "Used for display only. Prices are not converted when you change the currency."
+    },
+    "security": {
+      "title": "Security",
+      "toggle": "Change password",
+      "oldPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm the new password",
+      "hint": "The password is changed on request only. Enable the switch to set a new one."
+    },
+    "errors": {
+      "oldPasswordRequired": "Enter the current password",
+      "passwordMismatch": "Passwords do not match",
+      "passwordTooShort": "The password must be at least 8 characters",
+      "timezoneInvalid": "Invalid time zone",
+      "updateFailed": "Could not update the profile",
+      "loadFailedTitle": "The profile is unavailable right now",
+      "loadFailedMessage": "Could not load the profile data. It is not lost — try refreshing a bit later."
+    },
+    "emailVerification": {
+      "title": "Email is not confirmed",
+      "pending": "Confirm the address {{email}}: the link from the email has not been used yet.",
+      "sentTo": "The address was changed. We sent a confirmation link to {{email}} — sign-in stays closed until it is confirmed.",
+      "notSent": "The address was changed, but no email was sent: email delivery is not configured on this instance. Ask the administrator to confirm the address.",
+      "resend": "Resend the email",
+      "sending": "Sending...",
+      "sent": "The email has been sent again.",
+      "failed": "Could not send the email. Try again later.",
+      "tooMany": "Too many requests. Please try again later."
+    }
+  },
+  "notifications": {
+    "title": "Notification settings",
+    "unavailableTitle": "Notification settings are unavailable",
+    "unavailableMessage": "Could not fetch the settings from the server. Try refreshing a bit later.",
+    "saved": "Notification settings saved",
+    "saveFailed": "Could not save the settings",
+    "testSent": "Test email sent",
+    "testFailed": "Could not send the test email",
+    "noEmailTitle": "Email is not set.",
+    "noEmailText": "While there is no saved email in the profile, emails and the test email are unavailable. Enter an address in the “Personal data” block and press “Save changes”.",
+    "dirtyTitle": "There are unsaved email changes.",
+    "dirtyWithEmail": "Until the changes are saved, emails go to {{email}}.",
+    "dirtyWithoutEmail": "Until the changes are saved, no emails will be sent.",
+    "disabledTitle": "Emails are disabled.",
+    "disabledText": "Turn on “All notifications” to receive events and the stock digest.",
+    "master": "All notifications",
+    "masterHint": "Master switch for all emails. The welcome email on registration is sent separately.",
+    "events": "Events",
+    "filmSpent": "Film written off",
+    "filmSpentHint": "An email right after the write-off.",
+    "chemicalSpent": "Chemical written off",
+    "chemicalSpentHint": "For both volume and capacity tracking.",
+    "digest": {
+      "title": "Stock digest",
+      "enable": "Send a digest of films and chemicals",
+      "frequency": "Frequency",
+      "frequencyWeekly": "Once a week",
+      "frequencyDaily": "Every day",
+      "time": "Send time",
+      "timeHint": "In your time zone.",
+      "weekday": "Day of the week",
+      "include": "What to include in the digest",
+      "includeFilms": "Films",
+      "includeChemicals": "Chemicals",
+      "includeValue": "Stock value",
+      "includeAttention": "Needs attention"
+    },
+    "system": {
+      "title": "System notifications",
+      "newUsers": "New users",
+      "startup": "Application startup"
+    },
+    "weekdays": {
+      "0": "Monday",
+      "1": "Tuesday",
+      "2": "Wednesday",
+      "3": "Thursday",
+      "4": "Friday",
+      "5": "Saturday",
+      "6": "Sunday"
+    },
+    "save": "Save settings",
+    "testEmail": "Send a test email",
+    "testing": "Sending...",
+    "testEmailTitle": "Send a test email to the address from the profile",
+    "testEmailTitleDisabled": "First set an email in the profile and save the changes"
+  }
+}

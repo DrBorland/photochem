@@ -1,0 +1,35 @@
+{
+  "inventory": {
+    "summaryAria": "Stock summary",
+    "filtered": "By the current filter",
+    "inStock": "In stock",
+    "positions_one": "item",
+    "positions_other": "items",
+    "positionsShort": "items",
+    "of": "of {{count}}",
+    "averageRemaining": "Average remaining:",
+    "totalValue": "Stock value",
+    "resetFilters": "Reset filters",
+    "remaining": "Remaining",
+    "collapseTypes": "Collapse the type list",
+    "showAllTypes": "Show all types ({{count}})",
+    "value": "Worth:",
+    "add": "Add",
+    "emptyDefault": "Nothing matches the current filter."
+  },
+  "status": {
+    "loading": "Loading data...",
+    "offlineShort": "No internet connection",
+    "offlineLong": "No internet connection. Check your network — the data may be out of date.",
+    "serverShort": "The server is temporarily unavailable",
+    "serverLong": "The server is temporarily unavailable. The information will refresh once the connection is back.",
+    "dataUnavailableTitle": "Information temporarily unavailable",
+    "dataUnavailableMessage": "Could not fetch data from the server. It is not lost — try refreshing a bit later.",
+    "refreshing": "Refreshing data...",
+    "refreshFailed": "Could not refresh the data. Showing the previous result.",
+    "backToTop": "Back to top",
+    "pageNavigation": "Page navigation",
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
+  }
+}

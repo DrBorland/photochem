@@ -1,0 +1,163 @@
+{
+  "films": {
+    "title": "Films",
+    "newRecord": "New entry",
+    "newShort": "New",
+    "exportXlsxTitle": "Export all films to XLSX",
+    "exportExcel": "Export to Excel",
+    "importXlsxTitle": "Import films from XLSX",
+    "importExcel": "Import from Excel",
+    "importShort": "Import",
+    "generating": "Generating ({{percent}}%)",
+    "excel": "Excel",
+    "filters": {
+      "title": "Filters",
+      "search": "Search",
+      "searchPlaceholder": "Search by name...",
+      "format": "Format",
+      "allFormats": "All formats",
+      "filmType": "Film type",
+      "all": "All",
+      "colorType": "Color",
+      "iso": "ISO",
+      "allIso": "All ISO ({{count}})",
+      "quantityFrom": "Qty from",
+      "quantityTo": "Qty to",
+      "expiryFrom": "Expiry from",
+      "expiryTo": "Expiry to",
+      "reset": "Reset",
+      "resetTitle": "Reset filters",
+      "apply": "Apply",
+      "searchOptions": "Search...",
+      "clear": "Clear",
+      "removeFilter": "Remove filter",
+      "badgeSearch": "Search: {{value}}",
+      "badgeFormat": "Format: {{value}}",
+      "badgeType": "Type: {{value}}",
+      "badgeTypeLabel": "Type:",
+      "badgeColor": "Color: {{value}}",
+      "badgeColorLabel": "Color:",
+      "badgeIso": "ISO: {{value}}",
+      "badgeQuantity": "Qty: {{from}}-{{to}}",
+      "badgeQuantityLabel": "Qty:",
+      "badgeExpiry": "Expiry: {{from}}-{{to}}",
+      "badgeExpiryLabel": "Expiry:"
+    },
+    "dashboard": {
+      "total": "Total",
+      "color": "Color",
+      "bw": "B&W",
+      "low": "Low",
+      "add": "Add"
+    },
+    "format": {
+      "sheet": "Sheet",
+      "135full": "135 (35 mm)",
+      "135short": "135 (35mm)"
+    },
+    "type": {
+      "negative": "Negative",
+      "negativeFull": "Negative",
+      "reversal": "Reversal",
+      "slide": "Slide"
+    },
+    "color": {
+      "color": "Color",
+      "bw": "B&W"
+    },
+    "table": {
+      "number": "#",
+      "name": "Name",
+      "iso": "ISO",
+      "format": "Format",
+      "type": "Type",
+      "color": "Color",
+      "quantity": "Qty",
+      "frames": "Frames",
+      "price": "Price (per roll)",
+      "priceShort": "Price",
+      "expiry": "Valid until",
+      "notes": "Notes",
+      "actions": "Actions"
+    },
+    "actions": {
+      "writeOff": "Write off a roll",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "empty": {
+      "notFound": "Nothing found. Try changing the search parameters.",
+      "none": "No saved films.",
+      "addFirst": "Add the first one",
+      "dashboardFiltered": "No films match the current filter.",
+      "dashboardEmpty": "There are no films in stock yet."
+    },
+    "refreshing": "Refreshing the film list...",
+    "unavailable": {
+      "title": "Films are unavailable right now",
+      "message": "Could not fetch the film list. The data is not lost — try refreshing a bit later."
+    },
+    "messages": {
+      "deleted": "Film deleted!",
+      "deleteError": "Delete failed!",
+      "lastRollWrittenOff": "The last roll has been written off!",
+      "rollWrittenOff": "Roll written off!",
+      "scanDraftCreated": "A scan draft is waiting in the catalog",
+      "writeOffError": "Write-off failed!",
+      "noDataToExport": "No data to export",
+      "exported": "Films exported to Excel"
+    },
+    "confirmDelete": {
+      "title": "Confirm deletion",
+      "message": "Are you sure you want to delete this film? This action cannot be undone.",
+      "confirm": "Delete"
+    },
+    "confirmUse": {
+      "title": "Confirm write-off",
+      "message": "Are you sure you want to write off one roll of this film?",
+      "confirm": "Write off",
+      "createDraft": "Create a scan draft",
+      "createDraftHint": "Clear the checkbox if the roll was not used for shooting (given away, written off by mistake) — no draft will be created. The draft carries the film format and the frames from the stock."
+    },
+    "form": {
+      "editTitle": "Editing film",
+      "createTitle": "Adding a new film",
+      "sectionMain": "Main information",
+      "name": "Film name*",
+      "nameHint": "Pick one from the knowledge base or type your own name.",
+      "prefilledFromKnowledge": "ISO, colour and type were filled from the knowledge base card — check if needed.",
+      "iso": "ISO*",
+      "isoHint": "Sensitivity, for example 100 or 400.",
+      "format": "Format*",
+      "choose": "Choose",
+      "formatHint": "For example: 135, 120 or sheet.",
+      "quantity": "Quantity*",
+      "quantityHint": "How many rolls or sheets are in stock.",
+      "frames": "Frames per roll",
+      "framesHint": "Optional: 36 or 24 for 135, 12 or 16 for 120; for sheet film — the number of sheets.",
+      "filmType": "Film type*",
+      "colorType": "Color*",
+      "sectionExpiry": "Expiry date and price",
+      "expiryDate": "Expiry date",
+      "monthPlaceholder": "Month",
+      "yearPlaceholder": "YYYY",
+      "expiryHint": "As printed on the box: month and year. The film is considered valid through the end of that month.",
+      "pricePerRoll": "Price per roll",
+      "priceHint": "Used to estimate the value of your stock.",
+      "sectionNotes": "Notes",
+      "notesPlaceholder": "Storage specifics, impressions, links...",
+      "save": "Save",
+      "add": "Add",
+      "messages": {
+        "updated": "The data has been updated!",
+        "created": "Film added successfully!",
+        "fixErrors": "Please fix the errors in the form",
+        "saveError": "Could not save the data!"
+      },
+      "unavailable": {
+        "title": "The film is unavailable right now",
+        "message": "Could not load the film data. Try refreshing a bit later."
+      }
+    }
+  }
+}

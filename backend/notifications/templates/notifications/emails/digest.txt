@@ -1,0 +1,30 @@
+{% extends "notifications/emails/base.txt" %}
+{% load i18n %}
+{% block content %}{{ period_label }}
+
+{% translate "Сводка запаса Photochem" %}
+
+{% translate "Плёнки:" %} {{ film_summary.positions }} {% translate "позиций" %}, {{ film_summary.units }} {% translate "катушек" %}{% if include_value %}, {{ film_summary.value }} {{ currency_symbol }}{% endif %}
+{% translate "Химикаты:" %} {{ chemical_summary.positions }} {% translate "позиций" %}{% if include_value %}, {{ chemical_summary.value }} {{ currency_symbol }}{% endif %}
+{% if include_value %}{% translate "Всего по запасу:" %} {{ total_value }} {{ currency_symbol }}
+{% endif %}
+
+{% if include_attention and attention %}{% translate "Требует внимания:" %}
+{% for alert in attention %}
+{{ alert.title }}:
+{% for item in alert.items %}  - {{ item.label }}{% if item.count > 1 %} ×{{ item.count }}{% endif %}
+    {{ item.meta }}
+{% endfor %}{% endfor %}
+{% endif %}
+{% if include_films %}{% translate "Плёнки:" %}
+{% if film_groups %}{% for group in film_groups %}  [{% blocktranslate with format=group.title %}Формат {{ format }}{% endblocktranslate %} — {{ group.positions }} {% translate "позиций" %}, {{ group.units }} {% translate "катушек" %}]
+{% for film in group.rows %}    - {{ film.name }} · {{ film.type }} · {{ film.color }} · ISO {{ film.iso }} · {{ film.quantity }} {% translate "шт." %}{% if film.expiry %} · {% translate "до" %} {{ film.expiry }}{% endif %}
+{% endfor %}{% endfor %}{% else %}{% translate "Плёнок пока нет." %}
+{% endif %}{% endif %}
+{% if include_chemicals %}{% translate "Химикаты:" %}
+{% if chemicals %}{% for chemical in chemicals %}  - {{ chemical.name }}{% if chemical.brand %} · {{ chemical.brand }}{% endif %} · {{ chemical.type }} · {{ chemical.state }}{% if chemical.solution %} · {{ chemical.solution }}{% endif %} · {{ chemical.quantity }}{% if chemical.expiry %} · {% translate "до" %} {{ chemical.expiry }}{% endif %}
+{% endfor %}{% else %}{% translate "Химикатов пока нет." %}
+{% endif %}{% endif %}
+
+{% translate "Открыть Photochem" %}: {{ site_url }}
+{% endblock %}

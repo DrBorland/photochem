@@ -1,0 +1,5 @@
+{% load i18n %}{% block content %}{% endblock %}
+
+--
+{% block footer %}{% translate "Вы получили это письмо, потому что включили уведомления в Photochem." %}
+{% translate "Управление уведомлениями" %}: {{ settings_url }}{% endblock %}

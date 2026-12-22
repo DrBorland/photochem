@@ -1,0 +1,9 @@
+{% extends "notifications/emails/base.txt" %}
+{% load i18n %}
+{% block content %}{{ title }}
+
+{{ body }}
+{% if cta_url %}{{ cta_label }}: {{ cta_url }}
+{% endif %}{% endblock %}
+{% block footer %}{% translate "Служебное письмо администратору Photochem." %}
+{% translate "Управление уведомлениями" %}: {{ settings_url }}{% endblock %}

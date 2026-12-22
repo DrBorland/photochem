@@ -1,0 +1,44 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Node
+**/node_modules
+frontend/build
+
+# Скриншоты для справки (только локально: Node + установленный Chrome).
+# В образ не нужны — см. frontend/scripts/README.md.
+frontend/scripts/
+
+# Python
+**/__pycache__
+**/*.pyc
+**/.venv
+**/venv
+**/*.egg-info
+
+# Env
+**/.env
+**/.env.*
+!**/.env.example
+
+# Runtime data
+docker/data/
+docker/logs/
+backend/logs/
+backend/statics/
+backend/media/
+**/celerybeat-schedule*
+**/celerybeat.pid
+
+# Backups and images
+*.tar
+docker/images/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

@@ -1,0 +1,3365 @@
+/* ==========================================================================
+   THEME.CSS — исправленная версия (с обновленным навбаром)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Переменные: светлая тема
+   -------------------------------------------------------------------------- */
+:root {
+  /* Фоны */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8f9fa;
+  --bg-dark: #343a40;
+  --bg-darker: #000000;
+
+  /* Фон приложения: снимок под «вуалью» (см. блок «Фон приложения» в конце).
+     Вуаль — переменная, чтобы светлая и тёмная темы задавали её в одном месте. */
+  --page-image: url("/content/images/auth-bg.jpg");
+  --page-veil: rgba(250, 248, 244, 0.93);
+
+  /* Текст */
+  --text-primary: #212529;
+  --text-secondary: #6c757d;
+  --text-light: #ffffff;
+
+  /* Границы и тени */
+  --border-color: #dee2e6;
+  --shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  --shadow-dark: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.4);
+
+  /* Компоненты */
+  --card-bg: #ffffff;
+  --navbar-bg: #343a40;
+  --footer-bg: #343a40;
+
+  /* Таблицы */
+  --table-bg: #ffffff;
+  --table-striped-bg: rgba(0, 0, 0, 0.02);
+  --table-hover-bg: rgba(0, 0, 0, 0.075);
+
+  /* Формы */
+  --input-bg: #ffffff;
+  --input-border: #ced4da;
+  --input-text: #495057;
+  --form-check-bg: #ffffff;
+  --form-check-border: #dee2e6;
+
+  /* Кнопки */
+  --btn-primary-bg: #007bff;
+  --btn-primary-border: #007bff;
+  --btn-outline-primary-color: #007bff;
+  --btn-outline-primary-border: #007bff;
+
+  /* Статические цвета */
+  --color-danger: #dc3545;
+  --color-success: #198754;
+  --color-warning: #ffc107;
+  --color-info: #0dcaf0;
+  --color-secondary: #6c757d;
+  --color-dark: #343a40;
+
+  /* Скроллбар */
+  --scrollbar-track: rgba(0, 0, 0, 0.1);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.5);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.7);
+}
+
+/* --------------------------------------------------------------------------
+   2. Переменные: тёмная тема
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  --filter-pill-active-bg: rgba(143, 184, 255, 0.14);
+  --bg-primary: #121212;
+  --bg-secondary: #1e1e1e;
+  --bg-dark: #000000;
+  --bg-darker: #000000;
+  --page-veil: rgba(15, 17, 21, 0.92);
+
+  --text-primary: #e9ecef;
+  --text-secondary: #adb5bd;
+  --text-light: #ffffff;
+
+  --border-color: #444;
+  --shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.4);
+
+  --card-bg: #1e1e1e;
+  --navbar-bg: #000000;
+  --footer-bg: #000000;
+
+  --table-bg: #1e1e1e;
+  --table-striped-bg: rgba(255, 255, 255, 0.05);
+  --table-hover-bg: rgba(255, 255, 255, 0.075);
+
+  --input-bg: #2d2d2d;
+  --input-border: #555;
+  --input-text: #e9ecef;
+  --form-check-bg: #2d2d2d;
+  --form-check-border: #555;
+
+  --btn-primary-bg: #0d6efd;
+  --btn-primary-border: #0d6efd;
+  --btn-outline-primary-color: #0d6efd;
+  --btn-outline-primary-border: #0d6efd;
+
+  --scrollbar-track: rgba(255, 255, 255, 0.1);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.5);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.7);
+}
+
+/* --------------------------------------------------------------------------
+   3. Базовые стили и универсальные переходы
+   -------------------------------------------------------------------------- */
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.card,
+.table,
+.form-control,
+.form-select,
+.form-check-input,
+.btn,
+.alert {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+/* --------------------------------------------------------------------------
+   4. Навбар (десктоп)
+   -------------------------------------------------------------------------- */
+.navbar-dark {
+  background-color: var(--navbar-bg) !important;
+}
+
+.navbar-brand,
+.nav-link {
+  color: var(--text-light) !important;
+}
+
+.nav-link:hover {
+  color: var(--text-secondary) !important;
+}
+
+/* Иконка-логотип в навбаре */
+.navbar-logo {
+  width: 32px;
+  height: 32px;
+  filter: brightness(0) invert(1);
+  transition: opacity 0.2s ease;
+}
+
+.navbar-brand:hover .navbar-logo {
+  opacity: 0.8;
+}
+
+/* Переключатель темы в мобильном навбаре */
+.mobile-theme-switcher {
+  min-width: 40px;
+  padding: 0.5rem;
+}
+
+/* Переключатель темы */
+.navbar .nav-link.theme-switcher {
+  color: var(--text-light) !important;
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+}
+
+.navbar .nav-link.theme-switcher:hover {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Переключатель языка RU/EN: тонкий текстовый сегмент без рамок */
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  line-height: 1;
+}
+
+.language-switcher__btn {
+  appearance: none;
+  border: 0;
+  background-color: transparent;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.language-switcher__btn:hover {
+  opacity: 0.85;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.language-switcher__btn.is-active {
+  opacity: 1;
+  font-weight: 600;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.language-switcher__btn:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 1px;
+}
+
+.language-switcher__sep {
+  width: 1px;
+  height: 0.85em;
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Вариант для светлых карточек (страница профиля) */
+.language-switcher--on-light .language-switcher__btn {
+  color: var(--text-primary);
+}
+
+.language-switcher--on-light .language-switcher__btn:hover {
+  background-color: var(--bg-secondary);
+  opacity: 0.9;
+}
+
+.language-switcher--on-light .language-switcher__btn.is-active {
+  background-color: var(--bg-secondary);
+}
+
+.language-switcher--on-light .language-switcher__btn:focus-visible {
+  outline-color: var(--border-color);
+}
+
+.language-switcher--on-light .language-switcher__sep {
+  background-color: var(--border-color);
+}
+
+/* Иконки + текст в навбаре */
+.navbar .btn,
+.navbar .nav-link {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.375rem;
+  white-space: nowrap; /* Запрет переноса текста */
+}
+
+.navbar .nav-item .nav-link {
+  min-width: 40px;
+}
+
+@media (min-width: 1200px) {
+  .navbar-nav.ms-auto {
+    margin-left: auto !important;
+  }
+
+  .navbar-nav .nav-link .d-none.d-xl-inline {
+    display: inline !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Футер
+   -------------------------------------------------------------------------- */
+.bg-dark {
+  background-color: var(--footer-bg) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Карточки
+   -------------------------------------------------------------------------- */
+.card {
+  background-color: var(--card-bg);
+  border-color: var(--border-color);
+  box-shadow: var(--shadow);
+  color: var(--text-primary);
+}
+
+.card-header {
+  background-color: var(--bg-secondary);
+  border-bottom-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.card-body {
+  color: var(--text-primary);
+}
+
+.card h2,
+.card h5,
+.card h6,
+.card p {
+  color: var(--text-primary);
+}
+
+/* Заголовки в карточках (явно, чтобы не перебивалось Bootstrap) */
+.card-header .h5 {
+  color: var(--text-primary) !important;
+}
+
+.card-header .text-primary {
+  color: var(--btn-primary-bg) !important;
+}
+
+[data-theme="dark"] .card-header .text-primary {
+  color: #0dcaf0 !important;
+}
+
+.card-body .text-muted {
+  color: var(--text-secondary) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Таблицы
+   -------------------------------------------------------------------------- */
+.table {
+  --bs-table-bg: var(--table-bg);
+  --bs-table-color: var(--text-primary);
+  --bs-table-border-color: var(--border-color);
+  --bs-table-striped-bg: var(--table-striped-bg);
+  --bs-table-striped-color: var(--text-primary);
+  --bs-table-active-bg: var(--table-hover-bg);
+  --bs-table-active-color: var(--text-primary);
+  --bs-table-hover-bg: var(--table-hover-bg);
+  --bs-table-hover-color: var(--text-primary);
+  background-color: var(--table-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.table th,
+.table td {
+  background-color: inherit;
+  color: inherit;
+  border-color: var(--border-color);
+}
+
+.table th {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) {
+  --bs-table-accent-bg: var(--table-striped-bg);
+  color: var(--text-primary);
+}
+
+.table-hover > tbody > tr:hover {
+  --bs-table-accent-bg: var(--table-hover-bg);
+  color: var(--text-primary);
+}
+
+.table-responsive {
+  color: var(--text-primary);
+  /* Тонкая полоса прокрутки: широкие таблицы (каталог сканов, техника)
+     прокручиваются по горизонтали, и это должно быть заметно. */
+  scrollbar-width: thin;
+}
+
+/* Колонка действий — обычная ячейка, как в рецептах: без фона и закрепления.
+   Ширину ей даёт `actionsColumn` в `components/DataTable.js` (1% + nowrap),
+   поэтому последняя кнопка не вылезает за правый край таблицы. */
+
+/* --------------------------------------------------------------------------
+   8. Формы — базовые контролы
+   -------------------------------------------------------------------------- */
+.form-label {
+  color: var(--text-primary);
+}
+
+.form-control,
+.form-select {
+  background-color: var(--input-bg) !important;
+  color: var(--input-text) !important;
+  border-color: var(--input-border) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--input-bg) !important;
+  color: var(--input-text) !important;
+  border-color: var(--btn-primary-bg) !important;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25) !important;
+}
+
+.form-control::placeholder {
+  color: var(--text-secondary) !important;
+  opacity: 0.7;
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--border-color) !important;
+  opacity: 1 !important;
+}
+
+.form-control:disabled::placeholder {
+  color: var(--text-secondary) !important;
+}
+
+.form-control.is-invalid {
+  border-color: var(--color-danger) !important;
+}
+
+.invalid-feedback {
+  color: var(--color-danger) !important;
+}
+
+/* Стрелка и опции select */
+select.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+.form-select option {
+  background-color: var(--input-bg);
+  color: var(--input-text);
+}
+
+[data-theme="light"] .form-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%236c757d' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+
+[data-theme="dark"] .form-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23adb5bd' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+
+[data-theme="dark"] .form-select:focus {
+  border-color: var(--btn-primary-bg) !important;
+}
+
+.form-select:disabled {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%236c757d' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+
+[data-theme="dark"] .form-select:disabled {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23adb5bd' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. Формы — чекбоксы, свитчи, radio
+   -------------------------------------------------------------------------- */
+.form-check-label {
+  color: var(--text-primary) !important;
+}
+
+.form-check-input {
+  background-color: var(--form-check-bg);
+  border-color: var(--form-check-border);
+}
+
+.form-check-input:checked {
+  background-color: var(--btn-primary-bg);
+  border-color: var(--btn-primary-border);
+}
+
+.form-check-input:focus {
+  border-color: var(--btn-primary-border);
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+[data-theme="dark"] .form-check-input:not(:checked) {
+  background-color: #444;
+  border-color: #666;
+}
+
+/* --------------------------------------------------------------------------
+   10. Кнопки
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.375rem;
+  transition: all 0.3s ease;
+}
+
+.btn .bi,
+.btn .react-icons,
+.btn i[class^="bi-"] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.btn .spinner-border {
+  flex-shrink: 0;
+}
+
+.btn-sm {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border-color: var(--border-color);
+}
+
+.table .btn {
+  min-width: 2.5rem;
+  height: 2rem;
+  width: 2.5rem;
+}
+
+.modal-footer .btn {
+  min-width: 100px;
+}
+
+.card .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+a.btn {
+  text-decoration: none;
+}
+
+.btn-group .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--btn-outline-primary-border);
+}
+
+.btn-group .btn-primary {
+  border-color: var(--btn-primary-border);
+}
+
+.d-flex.gap-2 .btn {
+  min-width: 2.5rem;
+}
+
+/* Текстовые кнопки-ссылки: без рамки и фона Bootstrap, в цветах ссылок темы. */
+.btn-link {
+  color: var(--link-color) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  font-weight: 500;
+}
+
+.btn-link:hover,
+.btn-link:focus-visible {
+  color: var(--link-color) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 0.2em;
+}
+
+.table .btn-link {
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+}
+
+.table td .d-flex.gap-2 {
+  justify-content: center;
+}
+
+/* Primary */
+.btn-primary {
+  background-color: var(--btn-primary-bg);
+  border-color: var(--btn-primary-border);
+}
+
+/* Secondary */
+.btn-secondary {
+  background-color: #495057;
+  border-color: #495057;
+  color: var(--text-light);
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus {
+  background-color: var(--bg-dark);
+  border-color: var(--bg-dark);
+  color: var(--text-light);
+}
+
+/* Outline primary */
+.btn-outline-primary {
+  color: var(--btn-outline-primary-color);
+  border-color: var(--btn-outline-primary-border);
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--btn-outline-primary-color);
+  border-color: var(--btn-outline-primary-border);
+  color: var(--text-light) !important;
+}
+
+/* Outline success */
+.btn-outline-success {
+  color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.btn-outline-success:hover {
+  background-color: var(--color-success);
+  color: #fff;
+}
+
+/* Outline danger */
+.btn-outline-danger {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.btn-outline-danger:hover {
+  background-color: var(--color-danger);
+  color: #fff;
+}
+
+/* Outline dark / secondary */
+.btn-outline-dark {
+  --bs-btn-color: var(--text-primary);
+  --bs-btn-border-color: var(--border-color);
+  --bs-btn-hover-color: var(--text-light);
+  --bs-btn-hover-bg: var(--bg-dark);
+  --bs-btn-hover-border-color: var(--bg-dark);
+  --bs-btn-focus-shadow-rgb: 52, 58, 64;
+  --bs-btn-active-color: var(--text-light);
+  --bs-btn-active-bg: var(--bg-dark);
+  --bs-btn-active-border-color: var(--bg-dark);
+}
+
+.btn-outline-secondary {
+  /* Тёмный текст и заметная рамка: серый «как у disabled» не годится —
+     кнопка выглядела неактивной. */
+  --bs-btn-color: var(--text-primary);
+  --bs-btn-border-color: #adb5bd;
+  --bs-btn-hover-color: var(--text-light);
+  --bs-btn-hover-bg: var(--bg-dark);
+  --bs-btn-hover-border-color: var(--bg-dark);
+  --bs-btn-focus-shadow-rgb: 108, 117, 125;
+  --bs-btn-active-color: var(--text-light);
+  --bs-btn-active-bg: var(--bg-dark);
+  --bs-btn-active-border-color: var(--bg-dark);
+}
+
+[data-theme="dark"] .btn-outline-dark {
+  border-color: #666;
+  color: #ccc;
+}
+
+[data-theme="dark"] .btn-outline-dark:hover {
+  background-color: #666;
+  border-color: #666;
+  color: #fff;
+}
+
+/* Все кнопки — одна толщина обводки: раньше у outline было 1.5px, у
+   заливных 1px, из-за чего рядом стоящие кнопки выглядели разными. */
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-outline-info,
+.btn-outline-warning,
+.btn-outline-danger,
+.btn-outline-success {
+  border-width: 1px;
+  font-weight: 500;
+}
+
+/* И у полей ввода, и у селектов одна рамка: раньше в тёмной теме селекты
+   перекрашивались отдельным правилом (#555) и отличались от инпутов. */
+.form-control,
+.form-select,
+textarea.form-control {
+  border-width: 1px;
+}
+
+.btn-outline-primary .bi,
+.btn-outline-secondary .bi,
+.btn-outline-info .bi,
+.btn-outline-warning .bi,
+.btn-outline-danger .bi,
+.btn-outline-success .bi {
+  font-size: 1.15em;
+}
+
+.btn-outline-secondary:hover,
+.btn-outline-info:hover {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
+}
+
+.btn-outline-secondary:hover {
+  font-weight: 600;
+}
+
+[data-theme="dark"] .btn-outline-secondary {
+  color: #b8c0c8;
+  border-color: #8a929a;
+}
+
+[data-theme="dark"] .btn-outline-secondary:hover {
+  background-color: #6c757d;
+  border-color: #6c757d;
+  color: #fff;
+}
+
+[data-theme="dark"] .btn-outline-warning {
+  color: #ffc107;
+  border-color: #ffc107;
+}
+
+[data-theme="dark"] .btn-outline-warning:hover {
+  background-color: #ffc107;
+  color: #000;
+}
+
+/* --------------------------------------------------------------------------
+   11. Бейджи
+   -------------------------------------------------------------------------- */
+/* Цвет бейджа задаёт его вариант (badge-soft* / устаревшие bg-*), а не база:
+   раньше здесь стоял `color: var(--text-light) !important`, из-за чего текст
+   спокойных бейджей в светлой теме становился белым на почти белом. */
+.badge {
+  color: inherit;
+}
+
+.badge.bg-primary {
+  background-color: var(--btn-primary-bg) !important;
+  color: #fff !important;
+}
+
+.badge.bg-secondary {
+  background-color: var(--color-secondary) !important;
+  color: #fff !important;
+}
+
+.badge.bg-success {
+  background-color: var(--color-success) !important;
+  color: #fff !important;
+}
+
+.badge.bg-danger {
+  background-color: var(--color-danger) !important;
+  color: #fff !important;
+}
+
+.badge.bg-warning {
+  background-color: var(--color-warning) !important;
+  color: #000 !important;
+  font-weight: 600;
+}
+
+.badge.bg-info {
+  background-color: var(--color-info) !important;
+  color: #000 !important;
+}
+
+.badge.bg-dark {
+  background-color: var(--bg-dark) !important;
+  color: var(--text-light) !important;
+}
+
+.badge.bg-light {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .badge.bg-light {
+  background-color: #444 !important;
+  color: #fff !important;
+}
+
+/* Дашборд */
+.dashboard .badge {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .dashboard .badge {
+  background-color: #2d2d2d !important;
+  color: #e9ecef !important;
+}
+
+/* --------------------------------------------------------------------------
+   12. Алерты
+   -------------------------------------------------------------------------- */
+.alert {
+  background-color: var(--card-bg);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.alert-info {
+  background-color: rgba(23, 162, 184, 0.1);
+  border-color: var(--color-info);
+  color: var(--text-primary);
+}
+
+.alert-danger {
+  background-color: rgba(220, 53, 69, 0.1) !important;
+  border-color: var(--color-danger) !important;
+  color: var(--text-primary) !important;
+}
+
+.alert-secondary {
+  background-color: rgba(108, 117, 125, 0.15) !important;
+  border-color: var(--color-secondary) !important;
+  color: var(--text-primary) !important;
+}
+
+:root .alert-secondary {
+  background-color: rgba(108, 117, 125, 0.2) !important;
+  border-color: #6c757d !important;
+  color: #212529 !important;
+}
+
+[data-theme="dark"] .alert-secondary {
+  background-color: rgba(108, 117, 125, 0.25) !important;
+  border-color: #6c757d !important;
+  color: #e9ecef !important;
+}
+
+.alert-link {
+  color: var(--btn-primary-bg) !important;
+}
+
+.alert-link:hover {
+  color: var(--btn-primary-bg) !important;
+  opacity: 0.8;
+}
+
+.alert .bi,
+.alert .react-icons {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* --------------------------------------------------------------------------
+   13. Дропдауны
+   -------------------------------------------------------------------------- */
+.dropdown-menu {
+  background-color: var(--card-bg);
+  border-color: var(--border-color);
+}
+
+.dropdown-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem;
+  color: var(--text-primary);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+/* В тёмной теме --card-bg и --bg-secondary совпадают, поэтому обычный hover
+   не виден — используем светлую полупрозрачную подложку. */
+[data-theme="dark"] .dropdown-item:hover,
+[data-theme="dark"] .dropdown-item:focus {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--text-light);
+}
+
+/* --------------------------------------------------------------------------
+   14. Toast, утилиты
+   -------------------------------------------------------------------------- */
+.Toastify__toast {
+  background-color: var(--card-bg);
+  color: var(--text-primary);
+}
+
+.Toastify__close-button {
+  color: var(--text-primary);
+}
+
+.text-muted {
+  color: var(--text-secondary) !important;
+}
+
+.text-danger {
+  color: var(--color-danger) !important;
+  font-weight: bold;
+}
+
+.text-warning {
+  color: var(--color-warning) !important;
+  font-weight: 600;
+}
+
+:root .text-warning {
+  color: #d39e00 !important;
+  font-weight: 600;
+}
+
+:root .text-warning .bi,
+:root .text-warning .react-icons {
+  color: #d39e00 !important;
+}
+
+[data-theme="dark"] .text-warning {
+  color: #ffc107 !important;
+  font-weight: 600;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-primary);
+}
+
+.border-bottom {
+  border-bottom-color: var(--border-color) !important;
+}
+
+.display-4.text-primary {
+  color: var(--btn-primary-bg) !important;
+}
+
+/* --------------------------------------------------------------------------
+   15. Формы: подсказки form-text
+   -------------------------------------------------------------------------- */
+.form-text {
+  color: var(--text-secondary) !important;
+  font-size: 0.875em;
+  margin-top: 0.25rem;
+  transition: color 0.3s ease;
+}
+
+:root .form-text {
+  color: #6c757d !important;
+}
+
+[data-theme="dark"] .form-text {
+  color: #adb5bd !important;
+}
+
+.card .form-text {
+  opacity: 0.9;
+}
+
+/* --------------------------------------------------------------------------
+   16. Таймер / прогресс / DevTimer
+   -------------------------------------------------------------------------- */
+.display-2,
+.display-2.fw-bold {
+  color: var(--text-primary) !important;
+}
+
+.display-4 {
+  font-size: calc(1.475rem + 2.7vw) !important;
+  font-weight: 300 !important;
+  line-height: 1.2 !important;
+}
+
+.progress {
+  background-color: var(--bg-secondary) !important;
+  border: 1px solid var(--border-color);
+}
+
+.progress-bar {
+  background-color: var(--btn-primary-bg);
+  transition: width 0.3s ease;
+}
+
+.table .progress {
+  background-color: var(--bg-primary) !important;
+  border: 1px solid var(--border-color);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.table .progress-bar {
+  background-color: var(--color-success);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.progress-bar.bg-success { background-color: var(--color-success) !important; }
+.progress-bar.bg-warning { background-color: var(--color-warning) !important; }
+.progress-bar.bg-danger  { background-color: var(--color-danger) !important; }
+
+.agitation-active {
+  color: var(--color-danger) !important;
+  transition: color 0.3s ease;
+}
+
+/* --------------------------------------------------------------------------
+   17. MyFilms / dashboard
+   -------------------------------------------------------------------------- */
+.dashboard .card {
+  background-color: var(--card-bg);
+  border-color: var(--border-color);
+}
+
+.dashboard .card-title {
+  color: var(--text-primary);
+}
+
+.dashboard .alert {
+  background-color: var(--card-bg);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.dashboard .alert-info {
+  background-color: rgba(23, 162, 184, 0.1);
+  border-color: var(--color-info);
+}
+
+.dashboard .alert-warning {
+  background-color: rgba(255, 193, 7, 0.1);
+  border-color: var(--color-warning);
+}
+
+.dashboard .alert-danger {
+  background-color: rgba(220, 53, 69, 0.1);
+  border-color: var(--color-danger);
+}
+
+/* Общий дашборд запаса (films / chemicals) */
+.inventory-dashboard {
+  --inventory-accent: var(--btn-primary-bg);
+}
+
+.inventory-summary {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top right, rgba(13, 110, 253, 0.12), transparent 42%),
+    linear-gradient(135deg, var(--card-bg), var(--bg-secondary));
+  border: 1px solid var(--border-color) !important;
+}
+
+[data-theme="dark"] .inventory-summary {
+  background:
+    radial-gradient(circle at top right, rgba(13, 110, 253, 0.22), transparent 42%),
+    linear-gradient(135deg, var(--card-bg), #151515);
+}
+
+.inventory-summary-label {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.inventory-summary-value {
+  color: var(--text-primary);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.inventory-summary-unit,
+.inventory-summary-total {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-left: 0.4rem;
+}
+
+.inventory-summary-total {
+  font-size: 0.8rem;
+}
+
+.inventory-summary-note {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  margin-top: 0.3rem;
+}
+
+.inventory-summary-money {
+  align-items: center;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--text-primary);
+  display: inline-flex;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.8rem;
+}
+
+.inventory-summary-money-label {
+  color: var(--text-secondary);
+  margin-right: 0.25rem;
+}
+
+.inventory-group-card {
+  border: 1px solid var(--border-color);
+  border-radius: 0.8rem;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.inventory-compact {
+  overflow: hidden;
+}
+
+.inventory-compact-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.inventory-compact-row {
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: 0.7rem 0.9rem;
+}
+
+.inventory-compact-row:last-child {
+  border-bottom: 0;
+}
+
+.inventory-compact-main {
+  align-items: center;
+  display: flex;
+  flex: 1 1 170px;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.inventory-compact-icon {
+  color: var(--btn-primary-bg);
+  flex-shrink: 0;
+  font-size: 1.1rem;
+}
+
+.inventory-compact-title {
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inventory-compact-meta {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  margin-top: 0.1rem;
+}
+
+.inventory-compact-stats {
+  align-items: center;
+  color: var(--text-secondary);
+  display: flex;
+  flex: 1 1 160px;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  gap: 0.2rem 0.7rem;
+}
+
+.inventory-compact-stat strong {
+  color: var(--text-primary);
+}
+
+.inventory-compact-progress {
+  flex: 1 1 120px;
+  min-width: 100px;
+}
+
+.inventory-compact-value {
+  color: var(--text-secondary);
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.inventory-compact-action {
+  align-items: center;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  color: var(--btn-primary-bg) !important;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 28px;
+  justify-content: center;
+  text-decoration: none;
+  width: 28px;
+}
+
+.inventory-compact-action:hover {
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--text-light) !important;
+}
+
+.inventory-compact-toggle {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  color: var(--btn-primary-bg);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+  width: 100%;
+}
+
+.inventory-compact-toggle:hover {
+  background: var(--bg-secondary);
+}
+
+@media (max-width: 575.98px) {
+  .inventory-compact-main {
+    flex-basis: 100%;
+  }
+
+  .inventory-compact-stats {
+    flex-basis: 100%;
+  }
+
+  .inventory-compact-progress {
+    flex-basis: 100%;
+  }
+
+  .inventory-compact-value {
+    margin-left: auto;
+  }
+}
+
+.inventory-group-card:hover {
+  box-shadow: 0 0.55rem 1.4rem rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.inventory-group-title {
+  align-items: center;
+  color: var(--text-primary);
+  display: flex;
+  font-size: 0.95rem;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.inventory-group-stats {
+  display: grid;
+  gap: 0.45rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.inventory-stat {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.55rem;
+  min-width: 0;
+  padding: 0.45rem 0.55rem;
+}
+
+.inventory-stat-label {
+  color: var(--text-secondary);
+  display: block;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.inventory-stat-value {
+  color: var(--text-primary);
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.inventory-stat-unit {
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 400;
+  margin-left: 0.15rem;
+}
+
+.inventory-group-value {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.inventory-group-action {
+  color: var(--btn-primary-bg) !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.inventory-group-action:hover {
+  text-decoration: underline;
+}
+
+.inventory-alert {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--color-warning);
+  border-radius: 0.65rem;
+  min-height: 100%;
+  padding: 0.8rem 0.9rem;
+}
+
+.inventory-alert--warning {
+  background: rgba(255, 193, 7, 0.1);
+  border-left-color: var(--color-warning);
+}
+
+.inventory-alert--danger {
+  background: rgba(220, 53, 69, 0.1);
+  border-left-color: var(--color-danger);
+}
+
+.inventory-alert--dark {
+  background: rgba(52, 58, 64, 0.08);
+  border-left-color: var(--color-dark);
+}
+
+[data-theme="dark"] .inventory-alert--warning {
+  background: rgba(255, 193, 7, 0.08);
+}
+
+[data-theme="dark"] .inventory-alert--danger {
+  background: rgba(220, 53, 69, 0.12);
+}
+
+[data-theme="dark"] .inventory-alert--dark {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.inventory-alert-title {
+  align-items: center;
+  color: var(--text-primary);
+  display: flex;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.inventory-alert-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.inventory-alert-item {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.45rem;
+  padding: 0.4rem 0.55rem;
+}
+
+.inventory-alert-item-title {
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.inventory-alert-item-meta {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+  .inventory-summary .card-body {
+    align-items: flex-start !important;
+  }
+
+  .inventory-summary-money {
+    width: 100%;
+  }
+
+  .inventory-group-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+.input-group .form-control {
+  background-color: var(--input-bg);
+  color: var(--input-text);
+  border-color: var(--input-border);
+}
+
+/* --------------------------------------------------------------------------
+   18. Nav-tabs
+   -------------------------------------------------------------------------- */
+.nav-tabs {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.nav-tabs .nav-item .nav-link {
+  color: var(--text-primary) !important;
+  background: var(--bg-secondary);
+  font-weight: normal;
+  border: 1px solid transparent;
+  border-top-left-radius: 0.375rem;
+  border-top-right-radius: 0.375rem;
+  margin-bottom: -1px;
+  opacity: 0.8;
+  transition: opacity 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav-tabs .nav-item .nav-link:hover {
+  opacity: 1;
+  background: var(--bg-primary);
+  font-weight: 500;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.nav-tabs .nav-item .nav-link.active {
+  color: var(--text-primary) !important;
+  background: var(--card-bg);
+  border-color: var(--border-color) var(--border-color) var(--card-bg);
+  font-weight: bold !important;
+  opacity: 1;
+  transform: none;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   19. Калькуляторы
+   -------------------------------------------------------------------------- */
+.calculator-result {
+  background-color: var(--bg-secondary);
+  padding: 1rem;
+  margin-top: 1rem;
+  border-radius: 0.25rem;
+}
+
+.calculator-result h5 {
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.calculator-result p {
+  color: var(--text-primary);
+  margin-bottom: 0;
+}
+
+/* Утилитарные классы, используемые калькуляторами */
+.bg-light {
+  background-color: var(--bg-secondary) !important;
+}
+
+.rounded {
+  border-radius: 0.375rem !important;
+}
+
+.fs-5 { font-size: 1.25rem !important; }
+.fs-6 { font-size: 1rem !important; }
+.fst-italic { font-style: italic !important; }
+
+.bi { color: inherit; }
+
+/* Карточки объёмов в VolumeMixer */
+.d-flex.justify-content-between.align-items-center.p-3 {
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.2s ease;
+}
+
+.d-flex.justify-content-between.align-items-center.p-3:hover {
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+/* TemperatureTime */
+.d-flex.justify-content-center.align-items-baseline {
+  align-items: baseline !important;
+}
+
+.fs-6 {
+  font-size: 0.875rem !important;
+}
+
+.fst-italic {
+  font-style: italic !important;
+}
+
+/* ShutterSpeedInput */
+.input-group-text {
+  background-color: var(--bg-secondary) !important;
+  border-color: var(--input-border) !important;
+  color: var(--text-primary) !important;
+}
+
+.input-group .form-control:not(:first-child) {
+  border-left: 0;
+}
+
+.input-group .form-control:not(:last-child) {
+  border-right: 0;
+}
+
+/* --------------------------------------------------------------------------
+   20. Pagination
+   -------------------------------------------------------------------------- */
+.pagination {
+  --bs-pagination-bg: var(--card-bg);
+  --bs-pagination-border-color: var(--border-color);
+  --bs-pagination-color: var(--text-primary);
+  --bs-pagination-hover-color: var(--text-primary);
+  --bs-pagination-hover-bg: var(--bg-secondary);
+  --bs-pagination-hover-border-color: var(--border-color);
+  --bs-pagination-focus-color: var(--text-primary);
+  --bs-pagination-focus-bg: var(--bg-secondary);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  --bs-pagination-active-bg: var(--btn-primary-bg);
+  --bs-pagination-active-border-color: var(--btn-primary-border);
+  --bs-pagination-disabled-bg: var(--bg-secondary);
+  --bs-pagination-disabled-border-color: var(--border-color);
+  --bs-pagination-disabled-color: var(--text-secondary);
+}
+
+.page-link {
+  background-color: var(--bs-pagination-bg);
+  border-color: var(--bs-pagination-border-color);
+  color: var(--bs-pagination-color);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.page-link:hover {
+  background-color: var(--bs-pagination-hover-bg);
+  border-color: var(--bs-pagination-hover-border-color);
+  color: var(--bs-pagination-hover-color);
+}
+
+.page-link:focus {
+  background-color: var(--bs-pagination-focus-bg);
+  box-shadow: var(--bs-pagination-focus-box-shadow);
+}
+
+.page-item.active .page-link {
+  background-color: var(--bs-pagination-active-bg);
+  border-color: var(--bs-pagination-active-border-color);
+}
+
+.page-item.disabled .page-link {
+  background-color: var(--bs-pagination-disabled-bg);
+  border-color: var(--bs-pagination-disabled-border-color);
+  color: var(--bs-pagination-disabled-color);
+}
+
+/* --------------------------------------------------------------------------
+   21. react-bootstrap-typeahead
+   -------------------------------------------------------------------------- */
+.rbt-menu .dropdown-item {
+  color: var(--text-primary) !important;
+  background-color: transparent !important;
+}
+
+.rbt-menu .dropdown-item:hover,
+.rbt-menu .dropdown-item:focus {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+}
+
+.rbt-menu .dropdown-item.active {
+  background-color: var(--btn-primary-bg) !important;
+  color: var(--text-light) !important;
+}
+
+/* --------------------------------------------------------------------------
+   22. Модальные окна (тёмная тема) и календарь
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] .modal-content {
+  background-color: var(--card-bg) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .modal-header {
+  background-color: var(--bg-secondary) !important;
+  border-bottom-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .modal-footer {
+  background-color: var(--bg-secondary) !important;
+  border-top-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .modal-title,
+[data-theme="dark"] .modal-body {
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%) !important;
+}
+
+/* Иконка календаря и прочие нативные контролы: их цвет задаёт color-scheme,
+   который выставлен на уровне темы (см. раздел 25). */
+[data-theme="dark"] ::-webkit-calendar-picker-indicator {
+  opacity: 0.85;
+}
+
+/* --------------------------------------------------------------------------
+   23. Мобильный навбар
+   -------------------------------------------------------------------------- */
+.navbar {
+  position: relative;
+  z-index: 1030;
+}
+
+/* Группы навигации: на десктопе — выпадающий список без Popper,
+   на мобильных — сворачиваемая секция внутри общего collapse. */
+.navbar .nav-item.dropdown {
+  position: relative;
+}
+
+.navbar-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  display: none;
+  min-width: 14rem;
+  margin-top: 0.25rem;
+}
+
+.navbar-dropdown-menu.show {
+  display: block;
+}
+
+.navbar-dropdown-menu .dropdown-item.active {
+  background-color: var(--bg-secondary);
+  color: var(--link-color);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .navbar-dropdown-menu .dropdown-item.active {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .navbar-dropdown-menu .dropdown-item:hover,
+[data-theme="dark"] .navbar-dropdown-menu .dropdown-item:focus {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.navbar-mobile-subnav {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.5rem;
+}
+
+.navbar-mobile-subnav .nav-link {
+  padding: 0.5rem 1rem !important;
+  font-size: 0.95rem !important;
+  opacity: 0.9;
+}
+
+.navbar-mobile-subnav .nav-link.active {
+  color: var(--link-color) !important;
+  opacity: 1;
+}
+
+.navbar-collapse {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background-color: var(--navbar-bg);
+  z-index: 1020;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-toggler {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 0.25rem;
+}
+
+.navbar-toggler:focus {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.navbar-toggler:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-radius: 0.25rem;
+}
+
+.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 255, 255, 0.8)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M6 6L24 24M6 24L24 6'/%3e%3c/svg%3e") !important;
+  transform: rotate(90deg);
+}
+
+.navbar-collapse.collapsing {
+  transition: height 0.3s ease;
+}
+
+@media (min-width: 1200px) {
+  .navbar-collapse {
+    position: static;
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  .navbar-collapse {
+    text-align: center;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  .navbar-collapse::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .navbar-collapse::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 4px;
+  }
+
+  .navbar-collapse::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+  }
+
+  .navbar-collapse::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  .navbar-collapse .navbar-nav {
+    width: 100%;
+  }
+
+  .navbar-collapse .nav-item {
+    width: 100%;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .navbar-collapse .nav-item:last-child {
+    border-bottom: none;
+  }
+
+  .navbar-collapse .nav-link {
+    justify-content: center !important;
+    text-align: center;
+    padding: 0.75rem 1rem;
+    font-size: 1.05rem;
+  }
+
+  .navbar-collapse .nav-link .bi {
+    margin-right: 0.75rem;
+    width: 20px;
+    text-align: center;
+  }
+
+  .navbar-collapse .nav-link span {
+    display: inline !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   24. Химикаты (Chemicals) — контраст
+   -------------------------------------------------------------------------- */
+.table .bi.text-warning {
+  color: var(--color-warning) !important;
+}
+
+.table .bi.text-danger {
+  color: var(--color-danger) !important;
+}
+
+/* --------------------------------------------------------------------------
+   25. AboutPage — Markdown
+   -------------------------------------------------------------------------- */
+.markdown-content {
+  line-height: 1.7;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.markdown-content h1 {
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--btn-primary-bg);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+.markdown-content h2 {
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.5rem;
+  margin-top: 2.5rem;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+.markdown-content h3 {
+  color: var(--text-primary);
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.markdown-content h4,
+.markdown-content h5,
+.markdown-content h6 {
+  color: var(--text-primary);
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.markdown-content p {
+  margin-bottom: 1rem;
+  color: var(--text-primary);
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  padding-left: 2rem;
+  margin-bottom: 1rem;
+}
+
+.markdown-content li {
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.markdown-content blockquote {
+  border-left: 4px solid var(--btn-primary-bg);
+  padding: 1rem 1.5rem;
+  margin-left: 0;
+  margin-bottom: 1.5rem;
+  color: var(--text-secondary);
+  font-style: italic;
+  background-color: var(--bg-secondary);
+  border-radius: 0 0.375rem 0.375rem 0;
+}
+
+.markdown-content code {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.25rem;
+  font-size: 0.9em;
+  font-family: 'Courier New', monospace;
+}
+
+.markdown-content pre {
+  background-color: var(--bg-dark) !important;
+  color: var(--text-light) !important;
+  padding: 1.5rem;
+  border-radius: 0.375rem;
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border-color);
+}
+
+.markdown-content pre code {
+  background-color: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.markdown-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  background-color: var(--table-bg);
+  color: var(--text-primary);
+}
+
+.markdown-content table th {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  padding: 0.75rem;
+  text-align: left;
+  font-weight: 600;
+}
+
+.markdown-content table td {
+  border: 1px solid var(--border-color);
+  padding: 0.75rem;
+  color: var(--text-primary);
+}
+
+.markdown-content table tr:nth-child(even) {
+  background-color: var(--table-striped-bg);
+}
+
+.markdown-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.375rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background-color: #ffffff !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+}
+
+.markdown-content a {
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.markdown-content a:hover {
+  color: var(--btn-primary-bg);
+  opacity: 0.8;
+}
+
+.markdown-content .text-center { text-align: center !important; }
+.markdown-content .mx-auto { margin-left: auto !important; margin-right: auto !important; }
+
+@media (max-width: 768px) {
+  .markdown-content { font-size: 1rem; }
+  .markdown-content h1 { font-size: 1.75rem; }
+  .markdown-content h2 { font-size: 1.5rem; }
+  .markdown-content h3 { font-size: 1.25rem; }
+  .markdown-content pre { padding: 1rem; font-size: 0.9rem; }
+  .markdown-content table { font-size: 0.9rem; }
+}
+
+/* Компактный Markdown для заметок базы знаний: карточки, таблицы, формы. */
+.markdown-note {
+  line-height: 1.55;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.markdown-note > :first-child {
+  margin-top: 0;
+}
+
+.markdown-note > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-note p {
+  margin: 0 0 0.5rem;
+}
+
+.markdown-note h1,
+.markdown-note h2,
+.markdown-note h3,
+.markdown-note h4,
+.markdown-note h5,
+.markdown-note h6 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0.75rem 0 0.35rem;
+  color: var(--text-primary);
+}
+
+.markdown-note ul,
+.markdown-note ol {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.markdown-note li {
+  margin-bottom: 0.15rem;
+}
+
+.markdown-note blockquote {
+  margin: 0 0 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-left: 3px solid var(--btn-primary-bg);
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.markdown-note code {
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.9em;
+}
+
+.markdown-note pre {
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  background-color: var(--bg-dark);
+  color: var(--text-light);
+  overflow-x: auto;
+}
+
+.markdown-note pre code {
+  padding: 0;
+  background-color: transparent;
+  color: inherit;
+}
+
+.markdown-note table {
+  margin: 0.5rem 0;
+}
+
+.markdown-note table th,
+.markdown-note table td {
+  padding: 0.35rem 0.5rem;
+  color: var(--text-primary);
+  border-color: var(--border-color);
+  background-color: transparent;
+}
+
+.markdown-note-compact {
+  max-height: 5.5rem;
+  overflow: hidden;
+}
+
+.markdown-note-preview {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background-color: var(--bg-secondary);
+}
+
+.knowledge-tooltip {
+  position: fixed;
+  z-index: 1080;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: min(360px, 60vh);
+  overflow-y: auto;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background-color: var(--card-bg);
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  font-size: 0.85rem;
+}
+
+.knowledge-tooltip .markdown-note {
+  font-size: 0.85rem;
+}
+
+.knowledge-tooltip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.knowledge-tooltip-kind {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.knowledge-tooltip-facts,
+.knowledge-tooltip-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.4rem;
+}
+
+.knowledge-tooltip-facts .badge,
+.knowledge-tooltip-tags .badge {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.knowledge-tooltip-link {
+  margin-bottom: 0.4rem;
+  font-size: 0.8rem;
+}
+
+.knowledge-tooltip-link a {
+  overflow-wrap: anywhere;
+}
+
+.knowledge-tooltip-note {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.knowledge-tooltip-open {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   26. Breadcrumb
+   -------------------------------------------------------------------------- */
+.breadcrumb {
+  background-color: var(--bg-secondary) !important;
+  border-radius: 0.5rem !important;
+  padding: 0.75rem 1rem !important;
+  margin-bottom: 0 !important;
+  border: 1px solid var(--border-color);
+  align-items: center !important;
+  min-height: 48px;
+}
+
+.breadcrumb-item {
+  color: var(--text-secondary);
+  display: flex !important;
+  align-items: center !important;
+  line-height: 1.2 !important;
+}
+
+.breadcrumb-item.active {
+  color: var(--text-primary) !important;
+  font-weight: 600;
+}
+
+.breadcrumb-item + .breadcrumb-item {
+  padding-left: 0.5rem;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+  float: none;
+  padding-right: 0.5rem;
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.breadcrumb .btn-link {
+  color: var(--btn-outline-primary-color) !important;
+  text-decoration: none !important;
+  font-weight: 500;
+  line-height: 1.2 !important;
+  display: flex !important;
+  align-items: center !important;
+  transition: color 0.2s ease;
+}
+
+.breadcrumb .btn-link:hover {
+  color: var(--btn-primary-bg) !important;
+  text-decoration: underline !important;
+}
+
+.breadcrumb-item.active span {
+  color: var(--text-primary) !important;
+  display: flex;
+  align-items: center;
+  line-height: 1.2;
+}
+
+[data-theme="dark"] .breadcrumb {
+  background-color: var(--bg-secondary) !important;
+  border-color: var(--border-color);
+}
+
+@media (max-width: 768px) {
+  .breadcrumb {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.9rem;
+    min-height: 44px;
+  }
+  .breadcrumb-item {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   27. Scroll to top
+   -------------------------------------------------------------------------- */
+.scroll-to-top-btn {
+  position: fixed;
+  bottom: 16px !important;
+  right: 16px !important;
+  z-index: 1040;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: all 0.2s ease;
+  animation: fadeInUp 0.25s ease;
+  opacity: 0.95;
+}
+
+.scroll-to-top-btn:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.scroll-to-top-btn i {
+  font-size: 1.1rem;
+}
+
+[data-theme="dark"] .scroll-to-top-btn {
+  background-color: var(--btn-primary-bg) !important;
+  border-color: var(--btn-primary-border) !important;
+  color: var(--text-light) !important;
+}
+
+[data-theme="dark"] .scroll-to-top-btn:hover {
+  background-color: var(--btn-primary-bg) !important;
+  border-color: var(--btn-primary-border) !important;
+  opacity: 0.9;
+}
+
+@media (min-width: 768px) {
+  .scroll-to-top-btn {
+    bottom: 24px !important;
+    right: 24px !important;
+    width: 50px;
+    height: 50px;
+  }
+}
+
+@media (max-width: 768px) {
+  .mb-5 { margin-bottom: 3rem !important; }
+}
+
+@media (max-width: 576px) {
+  .scroll-to-top-btn {
+    bottom: 60px !important;
+    right: 10px !important;
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .scroll-to-top-btn i { font-size: 0.9rem; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --------------------------------------------------------------------------
+   28. Модальное окно изображений (FIXED)
+   -------------------------------------------------------------------------- */
+.image-modal-backdrop {
+  z-index: 9999 !important;
+}
+
+/* Анимация появления */
+@keyframes imageModalFadeIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.image-modal-content {
+  animation: imageModalFadeIn 0.3s ease-out;
+}
+
+/* Центрирование */
+.image-modal-content,
+.image-container,
+.image-caption {
+  text-align: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.image-container img {
+  background-color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+.image-clickable-container:hover .zoom-indicator {
+  opacity: 1 !important;
+  transform: translate(-50%, -50%) scale(1.1) !important;
+}
+
+@media (max-width: 768px) {
+  .image-modal-backdrop {
+    padding: 5px !important;
+  }
+
+  .image-modal-content {
+    max-width: calc(100vw - 10px) !important;
+    max-height: calc(100vh - 10px) !important;
+  }
+
+  .zoom-indicator {
+    width: 50px !important;
+    height: 50px !important;
+    font-size: 20px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .zoom-indicator {
+    width: 45px !important;
+    height: 45px !important;
+    font-size: 18px !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   29.1. Мобильные ряды действий и фоновое обновление списков
+   -------------------------------------------------------------------------- */
+.list-refresh-status {
+  min-height: 1.5rem;
+}
+
+.mobile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mobile-actions > .btn,
+.mobile-actions > a.btn {
+  flex: 1 1 calc(50% - 0.25rem);
+  min-width: 0;
+  white-space: normal;
+}
+
+.mobile-actions > .mobile-actions-primary {
+  flex-basis: 100%;
+}
+
+@media (min-width: 576px) {
+  .mobile-actions > .btn,
+  .mobile-actions > a.btn,
+  .mobile-actions > .mobile-actions-primary {
+    flex: 0 1 auto;
+  }
+}
+
+.mobile-filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mobile-filter-toolbar > div {
+  flex: 1 1 100%;
+}
+
+.mobile-card-actions {
+  flex-wrap: wrap;
+}
+
+.pagination {
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.pagination .page-link {
+  min-width: 2.25rem;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   29. Recipe detail / stages
+   -------------------------------------------------------------------------- */
+.recipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.recipe-actions > .btn {
+  flex: 1 1 calc(50% - 0.25rem);
+  min-width: 0;
+}
+
+@media (min-width: 576px) {
+  .recipe-actions > .btn {
+    flex: 0 1 auto;
+  }
+}
+
+.stage-card-mobile:last-child {
+  border-bottom: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   30. Auth pages (Login / Register)
+   -------------------------------------------------------------------------- */
+.auth-layout {
+  display: flex;
+  flex: 1;
+  min-height: 100%;
+  min-height: calc(100vh - 120px);
+}
+
+.auth-left {
+  flex: 1 1 50%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1a2332 0%, #2d3e50 100%);
+  background-size: cover;
+  background-position: center;
+}
+
+.auth-left-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 15, 25, 0.85) 0%,
+    rgba(10, 15, 25, 0.65) 50%,
+    rgba(10, 15, 25, 0.9) 100%
+  );
+  z-index: 1;
+}
+
+.auth-left-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3rem;
+  color: #fff;
+}
+
+.auth-left-top {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-feature-icon {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+/* Правая панель прокручивается вместе со страницей: раньше здесь были
+   max-height: calc(100vh - 120px) и overflow-y, а центрирование шло через
+   align-items: center — высокая форма регистрации при этом обрезалась сверху,
+   и заголовок был недоступен даже при прокрутке (классическая ловушка
+   flexbox). align-items: flex-start + auto-отступы у контейнера дают
+   вертикальное центрирование, пока форма помещается, и прижимают её к верху,
+   когда не помещается. */
+.auth-right {
+  flex: 1 1 50%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background-color: var(--bg-primary);
+}
+
+.auth-form-container {
+  width: 100%;
+  max-width: 440px;
+  margin-top: auto;
+  margin-bottom: auto;
+  animation: authFadeIn 0.3s ease-out;
+}
+
+/* На невысоких экранах форма регистрации длиннее окна даже после исправления
+   прокрутки — уплотняем вертикальные отступы, чтобы заголовок и первые поля
+   оставались на виду. Только десктоп: на мобильных правая панель и так
+   растягивается по контенту. */
+@media (min-width: 992px) and (max-height: 820px) {
+  .auth-right {
+    padding: 1.25rem 1rem;
+  }
+  .auth-form-container .mb-4 {
+    margin-bottom: 0.9rem !important;
+  }
+  .auth-form-container .mb-3 {
+    margin-bottom: 0.6rem !important;
+  }
+  .auth-form-container .mb-2 {
+    margin-bottom: 0.4rem !important;
+  }
+}
+
+@keyframes authFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Логотип на формах входа/регистрации */
+.auth-logo {
+  filter: brightness(0); /* чёрный логотип на светлом фоне */
+  transition: filter 0.3s ease;
+}
+
+[data-theme="dark"] .auth-logo {
+  filter: brightness(0) invert(1); /* белый логотип на тёмном фоне */
+}
+
+/* Левая панель auth всегда тёмная — логотип всегда белый */
+.auth-left .auth-logo {
+  filter: brightness(0) invert(1);
+}
+
+@media (max-width: 991.98px) {
+  .auth-layout {
+    flex-direction: column;
+    min-height: calc(100vh - 100px);
+  }
+  .auth-right {
+    flex: 1;
+  }
+  .auth-form-container {
+    max-width: 100%;
+    padding: 0 1rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   31. Утилиты для логотипов (Лендинг)
+   -------------------------------------------------------------------------- */
+.landing-logo {
+  filter: brightness(0); /* Черный по умолчанию (для светлой темы) */
+  transition: filter 0.3s ease;
+}
+
+[data-theme="dark"] .landing-logo {
+  filter: brightness(0) invert(1); /* Белый для темной темы */
+}
+
+/* --------------------------------------------------------------------------
+   32. Профиль пользователя
+   -------------------------------------------------------------------------- */
+.profile-page {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* Профиль-«герой» */
+.profile-hero {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top right, rgba(13, 110, 253, 0.12), transparent 45%),
+    linear-gradient(135deg, var(--card-bg), var(--bg-secondary));
+  border: 1px solid var(--border-color) !important;
+}
+
+[data-theme="dark"] .profile-hero {
+  background:
+    radial-gradient(circle at top right, rgba(13, 110, 253, 0.22), transparent 45%),
+    linear-gradient(135deg, var(--card-bg), #151515);
+}
+
+.profile-avatar {
+  align-items: center;
+  background: linear-gradient(135deg, var(--btn-primary-bg), #0056b3);
+  border-radius: 50%;
+  color: #fff;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 1.65rem;
+  font-weight: 700;
+  height: 76px;
+  justify-content: center;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  width: 76px;
+  box-shadow: 0 6px 16px rgba(13, 110, 253, 0.3);
+}
+
+.profile-hero-text {
+  min-width: 0;
+}
+
+.profile-name {
+  color: var(--text-primary);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.profile-username {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin-top: 0.1rem;
+  overflow-wrap: anywhere;
+}
+
+.profile-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.profile-badges .badge {
+  align-items: center;
+  display: inline-flex;
+  font-weight: 600;
+}
+
+.profile-stats {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.profile-stat {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0.6rem;
+  min-width: 130px;
+  padding: 0.5rem 0.75rem;
+}
+
+.profile-stat-label {
+  color: var(--text-secondary);
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.profile-stat-value {
+  color: var(--text-primary);
+  display: block;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 0.1rem;
+}
+
+.profile-stat-value--sm {
+  font-size: 0.82rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Панель действий */
+.profile-actions {
+  background-color: var(--bg-secondary) !important;
+}
+
+.profile-actions .card-body {
+  padding: 0.85rem 1rem;
+}
+
+@media (max-width: 575.98px) {
+  .profile-avatar {
+    height: 60px;
+    width: 60px;
+    font-size: 1.3rem;
+  }
+
+  .profile-stats {
+    width: 100%;
+  }
+
+  .profile-stat {
+    flex: 1 1 calc(50% - 0.25rem);
+    min-width: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   25. Полировка интерфейса: поверхности, радиусы, контраст
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Нативные контролы (календарь, стрелки, скроллбары) в светлом варианте;
+     тёмная тема переопределяет на dark. */
+  color-scheme: light;
+
+  /* Светлая тема — «тёплая бумага»: чуть желтоватые поверхности, чернильный
+     текст, глубокий синий акцент. Классика для аналоговой фотографии, но без
+     ретро-перебора: тени и радиусы остаются современными. */
+  --bg-primary: #faf8f4;
+  --bg-secondary: #f2eee6;
+  --card-bg: #ffffff;
+  --table-bg: #ffffff;
+  --table-striped-bg: rgba(31, 35, 32, 0.03);
+  --border-color: #e3ddd1;
+  --text-primary: #1f2320;
+  --text-secondary: #6c6f6a;
+  --input-bg: #ffffff;
+  --input-border: #d9d2c4;
+  --input-text: #22261f;
+
+  --btn-primary-bg: #1f5f8e;
+  --btn-primary-border: #1f5f8e;
+  --btn-outline-primary-color: #1f5f8e;
+  --btn-outline-primary-border: #1f5f8e;
+
+  /* Цвет ссылок: в тёмной теме он мягче, чтобы не «звенеть». */
+  --link-color: var(--btn-primary-bg);
+  --filter-pill-active-bg: rgba(31, 95, 142, 0.12);
+  --filter-divider-color: rgba(31, 35, 32, 0.18);
+}
+
+/* Спокойные бейджи: вместо «светофора» — тонированная плашка с цветным
+   текстом. Смысл (успех/опасность/внимание) сохраняется, но не бьёт в глаза. */
+.badge-soft,
+.badge-soft-primary,
+.badge-soft-success,
+.badge-soft-danger,
+.badge-soft-warning,
+.badge-soft-info {
+  background-color: rgba(108, 117, 125, 0.12);
+  border: 1px solid rgba(108, 117, 125, 0.28);
+  color: var(--text-primary);
+  font-weight: 600;
+  padding: 0.28em 0.6em;
+}
+
+.badge-soft-primary {
+  background-color: rgba(31, 95, 142, 0.12);
+  border-color: rgba(31, 95, 142, 0.3);
+  color: #1f5f8e;
+}
+
+.badge-soft-success {
+  background-color: rgba(25, 135, 84, 0.12);
+  border-color: rgba(25, 135, 84, 0.3);
+  color: #146c43;
+}
+
+.badge-soft-danger {
+  background-color: rgba(190, 45, 58, 0.12);
+  border-color: rgba(190, 45, 58, 0.3);
+  color: #a52833;
+}
+
+.badge-soft-warning {
+  background-color: rgba(196, 141, 0, 0.14);
+  border-color: rgba(196, 141, 0, 0.32);
+  color: #7a5600;
+}
+
+.badge-soft-info {
+  background-color: rgba(9, 132, 155, 0.12);
+  border-color: rgba(9, 132, 155, 0.3);
+  color: #0a6b7d;
+}
+
+[data-theme="dark"] .badge-soft {
+  background-color: rgba(154, 165, 181, 0.14);
+  border-color: rgba(154, 165, 181, 0.28);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .badge-soft-primary {
+  background-color: rgba(143, 184, 255, 0.14);
+  border-color: rgba(143, 184, 255, 0.32);
+  color: #a9c8ff;
+}
+
+[data-theme="dark"] .badge-soft-success {
+  background-color: rgba(69, 200, 149, 0.14);
+  border-color: rgba(69, 200, 149, 0.32);
+  color: #86e0bb;
+}
+
+[data-theme="dark"] .badge-soft-danger {
+  background-color: rgba(240, 120, 130, 0.14);
+  border-color: rgba(240, 120, 130, 0.32);
+  color: #f4a2a9;
+}
+
+[data-theme="dark"] .badge-soft-warning {
+  background-color: rgba(235, 190, 90, 0.16);
+  border-color: rgba(235, 190, 90, 0.34);
+  color: #f0d089;
+}
+
+[data-theme="dark"] .badge-soft-info {
+  background-color: rgba(110, 200, 220, 0.14);
+  border-color: rgba(110, 200, 220, 0.32);
+  color: #9adcea;
+}
+
+/* Классическая типографика: заголовки — с засечками (как в фотокниге),
+   интерфейс остаётся на гротеске. Числа — табличные, чтобы столбцы таблиц и
+   таймер не «прыгали». */
+h1,
+h2,
+.display-1,
+.display-2,
+.display-3,
+.display-4,
+.card-header h5 {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  letter-spacing: 0.01em;
+}
+
+.table td,
+.timer-display,
+.profile-stat-value,
+.inventory-summary-value,
+.catalog-number {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Тёмная палитра глубже «дефолтных» #121212/#1e1e1e: карточки отделяются от
+   фона, поля ввода — от карточек. */
+[data-theme="dark"] {
+  --bg-primary: #0f1115;
+  --bg-secondary: #151a22;
+  --card-bg: #171c24;
+  --table-bg: #171c24;
+  --input-bg: #1c222b;
+  --input-border: #2c3440;
+  --border-color: #29313d;
+  --text-primary: #e7ebf1;
+  --text-secondary: #9aa5b5;
+  --shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.45);
+
+  /* Текст в полях и полосы зебры заданы ниже, в светлом :root, — и он идёт
+     ПОСЛЕ старого тёмного блока, поэтому перекрывает его. Без явного
+     переопределения тёмная тема получала «чернильный» текст на тёмном фоне:
+     значения в select и input становились невидимыми, а список опций —
+     тёмным по тёмному. */
+  --input-text: #e9ecef;
+  --table-striped-bg: rgba(255, 255, 255, 0.05);
+
+  /* Синий на тёмном фоне: чистый #0d6efd «звенит». Для текста и обводок берём
+     приглушённый светлый оттенок, для заливок — более глубокий. */
+  --btn-primary-bg: #2f6ad0;
+  --btn-primary-border: #3b78dd;
+  --btn-outline-primary-color: #8fb8ff;
+  --btn-outline-primary-border: #446eae;
+  --link-color: #8fb8ff;
+  --filter-pill-active-bg: rgba(143, 184, 255, 0.14);
+  --filter-divider-color: rgba(154, 165, 181, 0.32);
+
+  /* Нативные контролы (календарь, стрелки селектов) в тёмном варианте. */
+  color-scheme: dark;
+}
+
+/* Обводочная кнопка в тёмной теме: светлая обводка, но заливка — глубоким
+   синим, иначе на hover белый текст теряется на светло-голубом. */
+[data-theme="dark"] .btn-outline-primary:hover,
+[data-theme="dark"] .btn-outline-primary:focus-visible {
+  background-color: var(--btn-primary-bg);
+  border-color: var(--btn-primary-border);
+  color: var(--text-light) !important;
+}
+
+/* Браузерные «крутилки» у числовых полей: в тёмной теме выглядят чужеродно,
+   значение удобнее печатать с клавиатуры. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Карточки и секции форм */
+.card {
+  /* Bootstrap считает радиус шапки/подвала от этих переменных — без синхронизации
+     шапка скруглялась меньше самой карточки и в верхних углах появлялся зазор. */
+  --bs-card-border-radius: 0.9rem;
+  --bs-card-inner-border-radius: calc(0.9rem - 1px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--bs-card-border-radius);
+}
+
+.card-header {
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.85rem 1.1rem;
+}
+
+/* Свёрнутая карточка (только шапка): Bootstrap скругляет у :first-child
+   лишь верхние углы, поэтому низ шапки вылезал квадратом за рамку карточки. */
+.card > .card-header:last-child {
+  border-bottom: 0;
+  border-bottom-left-radius: var(--bs-card-inner-border-radius);
+  border-bottom-right-radius: var(--bs-card-inner-border-radius);
+}
+
+.card-header h5,
+.card-header .h5 {
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.card-body {
+  padding: 1.1rem;
+}
+
+/* Поля ввода (компактные .form-*-sm не трогаем — они нужны пагинации) */
+.form-control:not(.form-control-sm),
+.form-select:not(.form-select-sm) {
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--btn-primary-bg);
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.22);
+}
+
+.form-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.form-text {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+/* Кнопки: одно умеренное скругление на весь проект. Иконки-кнопки в таблицах
+   маленькие, поэтому 10–11 px превращали их в круги — 8 px читается как
+   кнопка, а 6 px хватает компактным. */
+.btn {
+  border-radius: 0.5rem;
+  font-weight: 500;
+}
+
+.btn-sm {
+  border-radius: 0.4rem;
+}
+
+.btn-lg {
+  border-radius: 0.6rem;
+}
+
+.btn-primary {
+  box-shadow: 0 1px 3px rgba(13, 50, 100, 0.28);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+/* Тумблеры: компактные и в цветах темы. Раньше их растягивали
+   `transform: scale(1.5)`, из-за чего они выглядели как переключатели iOS 7. */
+.form-switch .form-check-input {
+  background-color: var(--input-bg);
+  background-position: left center;
+  background-size: 0.75rem;
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  width: 2.1rem;
+}
+
+.form-switch .form-check-input:checked {
+  background-color: var(--btn-primary-bg);
+  background-position: right center;
+  border-color: var(--btn-primary-border);
+}
+
+.form-switch .form-check-input:focus {
+  border-color: var(--btn-primary-bg);
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+}
+
+.form-switch .form-check-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* Таблицы: аккуратная шапка вместо дефолтной бутстраповской */
+.table > thead th {
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  /* Заголовок переносится по словам: с nowrap каждая колонка была не уже
+     своего заголовка («Первое / последнее использование» — 276px), и широкие
+     таблицы не помещались в окно — колонка действий уезжала за край.
+     Неразрывные заголовки помечаются классом text-nowrap (например, «Действия»). */
+  white-space: normal;
+}
+
+.table > tbody > tr > td {
+  border-color: var(--border-color);
+}
+
+/* Ссылки: цвет акцента, без подчёркивания; подчёркивание — только при
+   наведении. Раньше в каждом разделе было по-своему: где-то подчёркнуто
+   всегда, где-то никогда. Кнопки, пункты меню и пагинация — не ссылки. */
+a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link):not(.navbar-brand) {
+  color: var(--link-color);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link):not(.navbar-brand):hover,
+a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link):not(.navbar-brand):focus-visible {
+  color: var(--link-color);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Счётчик записей в «Технике» ведёт в каталог — пусть читается как ссылка. */
+.table a:not(.btn) {
+  font-weight: 600;
+}
+
+/* Фон приложения: тот же снимок, что на странице входа, но под сильной
+   светлой/тёмной вуалью — страницы перестают быть «белым листом», а контент
+   остаётся на плотных карточках. */
+body {
+  background-attachment: fixed;
+  background-color: var(--bg-primary);
+  background-image: linear-gradient(var(--page-veil), var(--page-veil)), var(--page-image);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* На телефоне фиксированный фон мешает плавной прокрутке. */
+@media (max-width: 991.98px) {
+  body {
+    background-attachment: scroll;
+  }
+}
+.badge {
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Чипсы объективов (react-bootstrap-typeahead) — в тёмной теме было почти
+   нечитаемо: тёмный текст на светлой плашке. */
+.rbt-input-multi.form-control {
+  min-height: 2.6rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.rbt-input-multi .rbt-input {
+  padding: 0.15rem 0.35rem;
+}
+
+/* Typeahead.css подключается лениво вместе с формой и идёт после theme.css,
+   поэтому селектор с .rbt-input-multi и !important надёжно перекрывает
+   дефолтные синие квадратные чипсы Bootstrap в светлой теме. */
+.rbt-input-multi .rbt-token {
+  align-items: center;
+  background-color: rgba(31, 95, 142, 0.1) !important;
+  border: 1px solid rgba(31, 95, 142, 0.3) !important;
+  border-radius: 999px !important;
+  color: #1f5f8e !important;
+  display: inline-flex;
+  font-size: 0.875rem;
+  font-weight: 600;
+  gap: 0.25rem;
+  line-height: 1.25;
+  margin: 0.15rem 0.25rem 0.15rem 0;
+  padding: 0.15rem 0.15rem 0.15rem 0.65rem !important;
+}
+
+.rbt-input-multi .rbt-token .rbt-token-label {
+  padding: 0 !important;
+}
+
+.rbt-input-multi .rbt-token .rbt-token-remove-button {
+  /* Bootstrap .btn-close рисует свою иконку и получает фильтр в тёмной теме —
+     для чипсов нужен обычный текстовый крестик цвета текста. */
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  color: inherit !important;
+  filter: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  height: auto !important;
+  font-size: 1rem !important;
+  line-height: 1;
+  opacity: 0.7;
+  padding: 0 0.35rem !important;
+  text-shadow: none;
+}
+
+.rbt-input-multi .rbt-token .rbt-token-remove-button .rbt-close-content {
+  color: inherit !important;
+  display: block;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.rbt-input-multi .rbt-token .rbt-token-remove-button:hover {
+  opacity: 1;
+}
+
+.rbt-menu {
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] .rbt-input-multi .rbt-token {
+  background-color: rgba(77, 141, 255, 0.18) !important;
+  border-color: rgba(122, 170, 255, 0.5) !important;
+  color: #d3e2ff !important;
+}
+
+[data-theme="dark"] .rbt-input-multi .rbt-token .rbt-token-remove-button {
+  color: #e8f0ff !important;
+  opacity: 0.9;
+}
+
+[data-theme="dark"] .rbt-menu {
+  background-color: var(--card-bg);
+  border-color: var(--border-color);
+  box-shadow: var(--shadow);
+}
+
+[data-theme="dark"] .rbt-input-hint {
+  color: var(--text-secondary) !important;
+}
+
+/* Мультивыбор в фильтрах каталога и чипы применённых фильтров. */
+/* Порядок полей фильтров: на десктопе два ровных ряда — основные поля и
+   условия (2+4+3+3), на планшете/мобильном — логичные пары. */
+.filter-order-1 { order: 1; }
+.filter-order-2 { order: 2; }
+.filter-order-3 { order: 3; }
+.filter-order-4 { order: 4; }
+.filter-order-5 { order: 5; }
+.filter-order-6 { order: 6; }
+.filter-order-7 { order: 7; }
+.filter-order-8 { order: 8; }
+
+.filter-multiselect {
+  position: relative;
+}
+
+/* Тема центрирует все .btn; у кнопки фильтра текст слева, стрелка справа. */
+.filter-multiselect .btn {
+  justify-content: space-between !important;
+  text-align: left;
+}
+
+.filter-multiselect .btn > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.filter-multiselect-menu {
+  display: block;
+  margin-top: 0.25rem;
+  z-index: 1050;
+}
+
+.filter-multiselect-options {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.filter-group {
+  min-width: 0;
+}
+
+/* Выбранная пилюля фильтра: мягкая тонированная плашка с акцентной рамкой
+   вместо тёмной заливки Bootstrap. Цвета согласованы с badge-soft / ссылками. */
+.filter-pill.btn-outline-secondary {
+  --bs-btn-active-color: var(--link-color);
+  --bs-btn-active-bg: var(--filter-pill-active-bg);
+  --bs-btn-active-border-color: var(--link-color);
+  --bs-btn-active-shadow: none;
+}
+
+.btn-check:checked + .filter-pill.btn-outline-secondary,
+.btn-check:checked + .filter-pill.btn-outline-secondary:hover,
+.filter-pill.btn-outline-secondary:hover {
+  color: var(--link-color) !important;
+  background-color: var(--filter-pill-active-bg) !important;
+  border-color: var(--link-color) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  font-weight: 500 !important;
+}
+
+/* Формат и EI — одна смысловая группа «условия плёнки»: две равные колонки
+   с тонким вертикальным разделителем. На десктопе группа и даты отделены
+   ещё и лёгкими линиями от соседних секций. */
+.filter-film-conditions-inner,
+.filter-sections-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.filter-condition-block {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.filter-divider {
+  display: none;
+  width: 1px;
+  flex: 0 0 1px;
+  background: var(--filter-divider-color);
+  margin-top: 1.7rem;
+}
+
+@media (min-width: 992px) {
+  .filter-film-conditions,
+  .filter-dates,
+  .filter-section-start {
+    border-left: 1px solid var(--filter-divider-color);
+    padding-left: 1rem;
+  }
+
+  .filter-film-conditions-inner,
+  .filter-sections-inner {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .filter-divider {
+    display: block;
+    align-self: stretch;
+  }
+}
+
+/* Поля, селекты и даты остаются стандартной высоты (как на других страницах).
+   Только кнопки мультивыбора и пилюли подгоняем под неё: 2.625rem = 42px
+   (line-height 1.5 + padding .5rem + border 1px у .form-control/.form-select). */
+.filter-multiselect .btn {
+  height: 2.625rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--input-border) !important;
+  background-color: var(--input-bg) !important;
+  color: var(--input-text) !important;
+  font-size: 1rem;
+  font-weight: 400 !important;
+  border-radius: 0.5rem;
+  box-shadow: none;
+}
+
+.filter-multiselect .btn:hover {
+  border-color: var(--input-border) !important;
+  background-color: var(--input-bg) !important;
+  color: var(--input-text) !important;
+  box-shadow: none;
+  transform: none;
+}
+
+.filter-multiselect .btn:focus,
+.filter-multiselect .btn:focus-visible {
+  border-color: var(--btn-primary-bg) !important;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.22) !important;
+  outline: none;
+}
+
+.filter-pill-row {
+  align-items: center;
+  min-height: 2.625rem;
+}
+
+/* Пилюли остаются компактными (btn-sm), а не тянутся на высоту полей:
+   строка .filter-pill-row центрирует их по вертикали относительно input/select. */
+.filter-pill {
+  border-radius: 0.4rem;
+  padding: 0.25rem 0.65rem;
+}
+
+.filter-pill.is-active,
+.filter-pill.is-active:hover {
+  color: var(--link-color) !important;
+  background-color: var(--filter-pill-active-bg) !important;
+  border-color: var(--link-color) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  font-weight: 500 !important;
+}
+
+/* Текстовые кнопки в фильтрах: без рамок, фона и подчёркивания из темы. */
+.filter-clear-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  color: var(--link-color);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.filter-clear-btn:hover,
+.filter-clear-btn:focus-visible {
+  color: var(--link-color);
+  text-decoration: underline;
+  opacity: 0.85;
+}
+
+.filter-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.filter-chip-remove:hover {
+  opacity: 0.7;
+}
+
+/* Черновик в таблице получает такую же обводку, как его мобильная карточка.
+   Рисуем inset-тенью: при border-collapse обычная рамка первой строки
+   «схлопывается» с рамкой шапки и верхняя грань пропадает. */
+.table tr.scan-draft-row > td {
+  border-top: 0;
+  border-bottom: 0;
+  box-shadow:
+    inset 0 1px 0 var(--color-warning),
+    inset 0 -1px 0 var(--color-warning);
+}
+
+.table tr.scan-draft-row > td:first-child {
+  border-left: 0;
+  box-shadow:
+    inset 1px 0 0 var(--color-warning),
+    inset 0 1px 0 var(--color-warning),
+    inset 0 -1px 0 var(--color-warning);
+}
+
+.table tr.scan-draft-row > td:last-child {
+  border-right: 0;
+  box-shadow:
+    inset -1px 0 0 var(--color-warning),
+    inset 0 1px 0 var(--color-warning),
+    inset 0 -1px 0 var(--color-warning);
+}

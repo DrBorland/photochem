@@ -1,0 +1,4 @@
+venv
+photochem_backend/__pycache__
+devchart/__pycache__
+devchart/migrations/__pycache__

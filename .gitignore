@@ -1,0 +1,25 @@
+docker/images/
+docker/data
+backend/photochem_backend/.env
+inventory
+.vscode/
+__pycache__/
+*/__pycache__/
+**/__pycache__/
+backend/logs
+docker/logs
+backend/statics
+# Celery beat runtime state
+celerybeat-schedule*
+celerybeat.pid
+**/celerybeat-schedule*
+**/celerybeat.pid
+docker/.env
+docker/backup
+
+# Local dumps and private notes
+backups/
+*.dump
+*.sql.gz
+ToDo.md
+DISTRIBUTION.md

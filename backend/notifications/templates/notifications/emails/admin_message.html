@@ -1,0 +1,22 @@
+{% extends "notifications/emails/base.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block preheader %}{{ title }}{% endblock %}
+{% block content %}
+  <h1 style="margin:0 0 14px;font-size:22px;line-height:1.25;color:#111827;">{{ title }}</h1>
+  <div style="color:#475569;font-size:14px;line-height:1.65;">{{ body|linebreaks }}</div>
+  {% if cta_url %}
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0 0;">
+      <tr>
+        <td style="background:#2563eb;border-radius:6px;">
+          <a href="{{ cta_url }}" style="display:inline-block;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:11px 18px;">{{ cta_label }}</a>
+        </td>
+      </tr>
+    </table>
+  {% endif %}
+{% endblock %}
+{% block footer %}
+{% translate "Служебное письмо администратору Photochem." %}<br>
+<a href="{{ settings_url }}" style="color:#2563eb;text-decoration:none;">{% translate "Управление уведомлениями" %}</a>
+{% endblock %}
+

@@ -1,0 +1,8 @@
+# Shell scripts must run on Linux, also when the repo was cloned on Windows.
+*.sh text eol=lf
+
+# Dockerfiles and compose files are line-based; LF is safe and predictable.
+Dockerfile text eol=lf
+docker/Dockerfile text eol=lf
+docker-compose.yml text eol=lf
+docker-compose.yaml text eol=lf

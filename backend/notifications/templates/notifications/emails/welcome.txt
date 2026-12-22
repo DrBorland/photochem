@@ -1,0 +1,18 @@
+{% extends "notifications/emails/base.txt" %}
+{% load i18n %}
+{% block content %}{% blocktranslate %}Здравствуйте, {{ display_name }}!{% endblocktranslate %}
+
+{% translate "Добро пожаловать в Photochem — приложение для аналоговых фотографов." %}
+
+{% translate "Что здесь можно делать:" %}
+  - {% translate "Вести библиотеку рецептов проявки: плёнка, проявитель, время." %}
+  - {% translate "Считать время с поправкой на температуру." %}
+  - {% translate "Использовать таймер с подсказками по агитации." %}
+  - {% translate "Учитывать плёнки и химикаты, следить за остатками и сроками." %}
+
+{% translate "Открыть Photochem" %}: {{ site_url }}
+
+{% translate "Если будут вопросы или предложения — просто ответьте на это письмо." %}
+{% endblock %}
+{% block footer %}{% translate "Вы зарегистрировались в Photochem." %}
+{% translate "Настроить уведомления" %}: {{ settings_url }}{% endblock %}

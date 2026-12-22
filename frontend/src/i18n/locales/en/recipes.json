@@ -1,0 +1,260 @@
+{
+  "recipes": {
+    "title": "My recipes",
+    "new": "New recipe",
+    "newShort": "New",
+    "importFromExcel": "Import from Excel",
+    "import": "Import",
+    "exportXlsxTitle": "Export all recipes to XLSX",
+    "refreshing": "Refreshing recipes...",
+    "emptyTitle": "You have no recipes yet",
+    "emptyText": "A recipe is a combination of film and developer with times and, optionally, development timer settings.",
+    "createFirst": "Create the first recipe",
+    "unavailableTitle": "Recipes are unavailable right now",
+    "unavailableMessage": "Could not fetch the recipe list. The data is not lost — try refreshing a bit later.",
+    "filters": {
+      "title": "Filters",
+      "processType": "Process type",
+      "all": "All",
+      "search": "Search",
+      "searchPlaceholder": "Name, film, developer...",
+      "film": "Film",
+      "allFilms": "All films ({{count}})",
+      "developer": "Developer",
+      "allDevelopers": "All developers ({{count}})",
+      "iso": "ISO",
+      "allIso": "All ISO ({{count}})",
+      "reset": "Reset",
+      "resetTitle": "Reset filters",
+      "apply": "Apply",
+      "applyTitle": "Apply filters",
+      "resetFilters": "Reset filters",
+      "clear": "Clear",
+      "searchOptions": "Search...",
+      "removeFilter": "Remove filter",
+      "nothingFound": "Nothing matches the filters. Try changing the conditions.",
+      "chipSearch": "Search: “{{value}}”",
+      "chipType": "Type: {{value}}",
+      "chipFilm": "Film: {{value}}",
+      "chipDeveloper": "Developer: {{value}}",
+      "chipIso": "ISO: {{value}}",
+      "push": "Push/pull",
+      "pushValues": {
+        "all": "All",
+        "push": "push only",
+        "pull": "pull only",
+        "none": "no note"
+      },
+      "chipPush": "Push/pull: {{value}}"
+    },
+    "table": {
+      "recipe": "Recipe",
+      "composition": "Composition",
+      "type": "Type",
+      "sheet": "Sheet",
+      "actions": "Actions"
+    },
+    "actions": {
+      "openInTimer": "Open in the timer",
+      "noTimerStages": "The recipe has no timer stages",
+      "duplicate": "Duplicate the recipe",
+      "duplicateShort": "Duplicate",
+      "edit": "Edit",
+      "delete": "Delete",
+      "hasTimer": "Timer settings available"
+    },
+    "messages": {
+      "deleted": "Recipe deleted",
+      "deleteError": "Could not delete the recipe",
+      "loadError": "Could not load the recipe",
+      "noTimerPreset": "The recipe has no timer settings",
+      "noDevTime": "The recipe does not specify a development time",
+      "noRecipesToExport": "No recipes to export",
+      "exported": "Recipes exported to Excel"
+    },
+    "pushBadge": "push {{stops}}",
+    "pullBadge": "pull {{stops}}",
+    "confirmDelete": {
+      "title": "Delete the recipe",
+      "message": "Are you sure you want to delete this recipe? The timer preset will be deleted as well. This action cannot be undone.",
+      "confirm": "Delete"
+    },
+    "formatModal": {
+      "title": "Which format are you shooting?",
+      "text": "The recipe “{{name}}” has different development times per format. Pick the one you need."
+    },
+    "formats": {
+      "135": "35 mm",
+      "120": "Medium format",
+      "sheet": "Sheet film"
+    },
+    "processTypes": {
+      "bw": "B&W",
+      "bw_reversal": "B&W reversal",
+      "e6": "E-6 (Slide)",
+      "c41": "C-41 (Negative)"
+    }
+  },
+  "recipeDetail": {
+    "notFound": "Recipe not found",
+    "pushTitle": "Push/pull {{stops}}, EI {{ei}}",
+    "deleted": "Recipe deleted",
+    "deleteError": "Delete failed",
+    "presetDeleted": "Timer preset deleted",
+    "presetDeleteError": "Could not delete the preset",
+    "copied": "Recipe copied to the clipboard",
+    "noTimerSettings": "The recipe has no timer settings",
+    "noDevTime": "The recipe does not specify a development time",
+    "unavailableTitle": "The recipe is unavailable right now",
+    "unavailableMessage": "Could not load the recipe. The data is not lost — try refreshing a bit later.",
+    "backToList": "Back to the recipe list",
+    "openInTimer": "Open in the timer",
+    "noTimerStages": "The recipe has no timer stages",
+    "specifyDevTime": "Specify the development time",
+    "toTimer": "To the timer",
+    "edit": "Edit",
+    "copyTitle": "Copy the recipe text",
+    "toClipboard": "To clipboard",
+    "copyShort": "Copy",
+    "deleteTitle": "Delete the recipe",
+    "metadata": "Metadata",
+    "film": "Film",
+    "developer": "Developer",
+    "temperature": "Temperature",
+    "default": "(default)",
+    "processType": "Process type",
+    "devTimes": "Development time",
+    "noDevTimes": "The recipe does not specify a development time. Edit the recipe to add one.",
+    "universal": "Universal — the same for all formats",
+    "timerStages": "Timer stages",
+    "configured": "Configured",
+    "deletePresetTitle": "Delete the timer preset",
+    "createStages": "Create stages",
+    "noStagesText": "The recipe has no timer stages. Press “Create stages” to set up the development process.",
+    "number": "#",
+    "stage": "Stage",
+    "time": "Time",
+    "agitation": "Agitation",
+    "autoAdvance": "Auto-advance: {{delay}}s",
+    "notes": "Notes",
+    "agitationModes": {
+      "none": "No agitation",
+      "rotary": "Rotary (continuous)",
+      "standard": "Standard ({{parts}})",
+      "firstMinute": "first {{seconds}}s",
+      "interval": "every {{seconds}}s",
+      "duration": "for {{seconds}}s",
+      "lastMinute": "final {{seconds}}s"
+    },
+    "copyLines": {
+      "film": "Film: {{value}}",
+      "developer": "Developer: {{value}}",
+      "time135": "Time 135: {{value}}",
+      "time120": "Time 120: {{value}}",
+      "timeSheet": "Time sheet: {{value}}",
+      "temperature": "Temperature: {{value}}°C"
+    },
+    "confirmDelete": {
+      "title": "Delete the recipe",
+      "message": "Are you sure you want to delete this recipe? The timer preset will be deleted as well. This action cannot be undone.",
+      "confirm": "Delete"
+    },
+    "confirmDeletePreset": {
+      "title": "Delete the timer preset",
+      "message": "Are you sure you want to delete the timer stages for this recipe? The recipe stays, but the “To the timer” button becomes unavailable until you create the stages again.",
+      "confirm": "Delete the preset"
+    }
+  },
+  "recipeForm": {
+    "noStages": "No stages",
+    "copySuffix": "{{name}} (copy)",
+    "errors": {
+      "nameRequired": "The name is required",
+      "filmRequired": "The film is required",
+      "developerRequired": "The developer is required",
+      "fixErrors": "Fix the errors in the form",
+      "saveError": "Could not save the recipe",
+      "fillRequired": "Fill in the required fields"
+    },
+    "messages": {
+      "updated": "Recipe updated",
+      "created": "Recipe created",
+      "copyCreated": "Recipe copy created"
+    },
+    "titles": {
+      "edit": "Editing the recipe",
+      "copy": "Recipe copy",
+      "create": "New recipe"
+    },
+    "unavailable": {
+      "recipeTitle": "The recipe is unavailable right now",
+      "recipeMessage": "Could not load the recipe. The data is not lost — try refreshing a bit later.",
+      "refsTitle": "The references are temporarily unavailable",
+      "refsMessage": "Films and developers did not load — you can type the names manually."
+    },
+    "copyBanner": {
+      "title": "A copy of the recipe “{{name}}” is being created.",
+      "text": "The fields are filled with values from the source recipe. Change what you need before saving — the copy will be independent."
+    },
+    "main": {
+      "title": "Main information",
+      "name": "Recipe name",
+      "namePlaceholder": "For example: Tri-X + D-76",
+      "nameHint": "A short name for the list. For example: “Tri-X + D-76”.",
+      "film": "Film",
+      "filmPlaceholder": "Pick from the list or type your own",
+      "developer": "Developer",
+      "dilution": "Dilution",
+      "dilutionHint": "Format <code>1+1</code>, <code>1+50</code>, <code>1+1+50</code> or <code>stock</code>. A <code>:</code> is also accepted and normalized to <code>+</code>.",
+      "iso": "Film ISO",
+      "isoHint": "The nominal film speed the times are given for."
+    },
+    "process": {
+      "title": "Process type",
+      "lockedTitle": "The process type cannot be changed after the recipe is created",
+      "lockedStrong": "The process type cannot be changed",
+      "lockedText": " — the timer stages depend on it. If you made a mistake, delete the recipe and create it again with the right type.",
+      "hint": "Determines which timer stages are created automatically (B&W — 4 stages, E-6 — 9 stages, etc.)."
+    },
+    "conditions": {
+      "title": "Development conditions",
+      "temperature": "Temperature (°C)",
+      "temperatureHint": "20°C by default for B&W, 38°C for color.",
+      "shotIso": "Shooting EI (push/pull)",
+      "shotIsoHint": "The speed you actually metered at: 1600 with ISO 800 is push +1.",
+      "pushStops": "Push/pull, stops",
+      "pushStopsHint": "Positive — push, negative — pull. Empty — shot at nominal.",
+      "time135": "35 mm (135)",
+      "time120": "Medium (120)",
+      "timeSheet": "Sheet",
+      "timeHint": "Time format: <code>6:45</code> (minutes:seconds) or <code>12</code> (minutes only). An empty field means the recipe does not apply to this format."
+    },
+    "notes": {
+      "title": "Notes",
+      "placeholder": "Specifics, tips, links to discussions..."
+    },
+    "preview": {
+      "title": "Timer stages",
+      "configure": "Configure in detail",
+      "copied": "Copied from “{{name}}”",
+      "timeSynced": " · the developer time is synced with the new value",
+      "rebuilt": "Rebuilt for the new type “{{type}}” — the source stages are not used",
+      "generated": "Generated from the type “{{type}}” and the time {{format}}",
+      "format135": "35 mm (135)",
+      "format120": "medium (120)",
+      "formatSheet": "sheet",
+      "editHint": "If something does not fit — press “Configure in detail”, the recipe will be saved and the stage editor will open.",
+      "emptyStrong": "Stages will not be created.",
+      "emptyText": " Fill in at least one development time (135/120/sheet) — without it the timer cannot work with the recipe.",
+      "editingNote": "Timer stages are edited separately: open the recipe page and press “Edit stages”."
+    },
+    "buttons": {
+      "back": "Back",
+      "saving": "Saving...",
+      "save": "Save",
+      "createCopy": "Create a copy",
+      "create": "Create"
+    }
+  }
+}
+

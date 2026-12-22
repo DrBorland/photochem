@@ -1,0 +1,30 @@
+{% extends "notifications/emails/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Подтвердите email" %}{% endblock %}
+{% block preheader %}{% translate "Остался один шаг, чтобы войти в Photochem" %}{% endblock %}
+{% block content %}
+  <h1 style="margin:0 0 14px;font-size:26px;line-height:1.2;color:#111827;">{% blocktranslate %}Здравствуйте, {{ display_name }}!{% endblocktranslate %}</h1>
+  <p style="margin:0 0 14px;color:#475569;font-size:14px;line-height:1.6;">
+    {% translate "Подтвердите адрес электронной почты, чтобы войти в Photochem." %}
+  </p>
+  <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 18px;">
+    <tr>
+      <td style="background:#2563eb;border-radius:6px;">
+        <a href="{{ verify_url }}" style="display:inline-block;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:11px 18px;">{% translate "Подтвердить email" %}</a>
+      </td>
+    </tr>
+  </table>
+  <p style="margin:0 0 8px;color:#475569;font-size:13px;line-height:1.6;">
+    {% translate "Если кнопка не работает, откройте ссылку в браузере:" %}
+  </p>
+  <p style="margin:0 0 18px;color:#2563eb;font-size:13px;line-height:1.5;word-break:break-all;">
+    {{ verify_url }}
+  </p>
+  <p style="margin:0;color:#94a3b8;font-size:12px;line-height:1.5;">
+    {% blocktranslate %}Ссылка действует {{ expires_hours }} ч и срабатывает один раз.{% endblocktranslate %}
+    {% translate "Если вы не регистрировались в Photochem, просто проигнорируйте письмо." %}
+  </p>
+{% endblock %}
+{% block footer %}
+{% translate "Это письмо отправлено автоматически: оно подтверждает адрес и не зависит от настроек уведомлений." %}
+{% endblock %}

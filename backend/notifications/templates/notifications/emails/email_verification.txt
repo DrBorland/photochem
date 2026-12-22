@@ -1,0 +1,12 @@
+{% extends "notifications/emails/base.txt" %}
+{% load i18n %}
+{% block content %}{% blocktranslate %}Здравствуйте, {{ display_name }}!{% endblocktranslate %}
+
+{% translate "Подтвердите адрес электронной почты, чтобы войти в Photochem." %}
+
+{% translate "Подтвердить email" %}: {{ verify_url }}
+
+{% blocktranslate %}Ссылка действует {{ expires_hours }} ч и срабатывает один раз.{% endblocktranslate %}
+{% translate "Если вы не регистрировались в Photochem, просто проигнорируйте письмо." %}
+{% endblock %}
+{% block footer %}{% translate "Это письмо отправлено автоматически: оно подтверждает адрес и не зависит от настроек уведомлений." %}{% endblock %}

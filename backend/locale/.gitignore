@@ -1,0 +1,4 @@
+# Компилированные переводы (.mo) не коммитим.
+# Собираются в образе: python manage.py compilemessages -l ru -l en
+# либо локально: python backend/tools/compile_po.py
+*.mo

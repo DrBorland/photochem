@@ -1,0 +1,89 @@
+{
+  "landing": {
+    "hero": {
+      "tagline": "Everything for analog photography — in one place",
+      "subtitle": "A multi-stage timer with agitation settings, personal development recipes, a scan catalog with QR labels, and film, chemistry and gear inventory.",
+      "openRecipes": "Open recipes",
+      "openTimer": "Open the development timer",
+      "login": "Log in",
+      "registerHint": "Sign up <registerLink>here</registerLink>. The timer and calculators work without an account too."
+    },
+    "features": {
+      "title": "What is inside",
+      "items": {
+        "recipes": {
+          "title": "Development recipes",
+          "description": "Film + developer + time for every format. Keep your working combinations, duplicate them for push/pull and link them to a timer preset."
+        },
+        "scans": {
+          "title": "Scan catalog",
+          "description": "Track negatives with sleeve numbers, shooting metadata and cloud links. Print QR labels for quick search."
+        },
+        "films": {
+          "title": "Films",
+          "description": "How many rolls, which formats, until when. Write off a roll in one click while developing and get reminders about running low."
+        },
+        "chemistry": {
+          "title": "Chemistry",
+          "description": "Track chemicals in two modes: volume for concentrates and capacity for working solutions. Control of the remaining amount and expiry dates."
+        },
+        "knowledge": {
+          "title": "Knowledge base",
+          "description": "Personal cards for cameras, lenses, developers and films: characteristics, rating, tags and notes. Lists are built from scan, recipe and stock history, and renaming updates related records."
+        },
+        "timer": {
+          "title": "Development timer",
+          "description": "A multi-stage timer with agitation settings, sound cues and temperature correction. Keeps running in the background with the screen awake."
+        },
+        "calculators": {
+          "title": "Calculators",
+          "description": "Development time, solution mixing, temperature correction and an exposure calculator with reciprocity failure."
+        }
+      }
+    },
+    "cardOpen": "Open",
+    "cardMore": "Details",
+    "tryNow": {
+      "title": "Try it right now",
+      "subtitle": "Available without registration:",
+      "timer": "Development timer",
+      "calculators": "Calculators",
+      "help": "Help"
+    },
+    "why": {
+      "title": "Why {{app}}",
+      "items": {
+        "selfHosted": {
+          "title": "Self-hosted",
+          "text": "All data lives in your own instance of the app. No third parties."
+        },
+        "notifications": {
+          "title": "Email notifications",
+          "text": "About write-offs, expiry dates and stock levels — by email, on schedule."
+        },
+        "qr": {
+          "title": "QR labels",
+          "text": "Print strips for sleeves: scan with your phone and land in the cloud folder with scans."
+        },
+        "temperature": {
+          "title": "Temperature correction",
+          "text": "Q10 recalculation for black-and-white and color processes — right in the timer."
+        },
+        "mobile": {
+          "title": "Works on a phone",
+          "text": "Everything is responsive, the timer keeps running and the screen stays awake while developing."
+        },
+        "open": {
+          "title": "Free and open",
+          "text": "Open source. Run it locally or on your own server."
+        }
+      }
+    },
+    "cta": {
+      "title": "Ready to manage your archive?",
+      "text": "Create an account — it takes 30 seconds and you start with 8 ready-made recipes.",
+      "button": "Sign up"
+    }
+  }
+}
+

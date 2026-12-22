@@ -1,0 +1,903 @@
+# English translations for the backend (API errors, emails).
+# Source strings are Russian (LANGUAGE_CODE = 'ru'), so ru needs no .po.
+msgid ""
+msgstr ""
+"Project-Id-Version: photochem\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# ---- user app ----
+msgid "Пользователь с таким email уже зарегистрирован."
+msgstr "A user with this email is already registered."
+
+msgid "Пароли не совпадают."
+msgstr "Passwords do not match."
+
+msgid "Некорректный часовой пояс"
+msgstr "Invalid time zone"
+
+# ---- gear app ----
+msgid "Название не может быть пустым"
+msgstr "Name cannot be empty"
+
+msgid "Такая камера уже есть в справочнике"
+msgstr "This camera is already in the reference list"
+
+msgid "Такой объектив уже есть в справочнике"
+msgstr "This lens is already in the reference list"
+
+# ---- gear import ----
+msgid "Поле «Название» обязательно"
+msgstr "The “Name” field is required"
+
+msgid "Слишком длинное значение в колонке «%(column)s»: максимум %(max)s символов"
+msgstr "Value in column “%(column)s” is too long: %(max)s characters max"
+
+msgid "Дубликат названия в файле: %(name)s"
+msgstr "Duplicate name in the file: %(name)s"
+
+msgid "Некорректный год в колонке «%(column)s»: %(value)r"
+msgstr "Invalid year in column “%(column)s”: %(value)r"
+
+msgid "Фокусное расстояние должно быть целым числом 1–5000 мм: %(value)r"
+msgstr "Focal length must be an integer between 1 and 5000 mm: %(value)r"
+
+msgid "Фокусное «от» больше «до»"
+msgstr "“Focal min” is greater than “Focal max”"
+
+msgid "Диафрагма должна быть от 0.5 до 99.9 (не больше одного знака после запятой): %(value)r"
+msgstr "Aperture must be between 0.5 and 99.9 with at most one decimal place: %(value)r"
+
+msgid "Цена не может быть отрицательной"
+msgstr "Price cannot be negative"
+
+msgid "Слишком большая цена: %(value)r"
+msgstr "Price is too large: %(value)r"
+
+# ---- settings ----
+msgid "Русский"
+msgstr "Russian"
+
+msgid "English"
+msgstr "English"
+
+# ---- API: recipes / timer presets ----
+msgid "stages должен быть массивом"
+msgstr "stages must be an array"
+
+msgid "Хотя бы один этап должен быть"
+msgstr "At least one stage is required"
+
+msgid "Этап #%(number)s: должен быть объектом"
+msgstr "Stage #%(number)s: must be an object"
+
+msgid "Этап #%(number)s: отсутствует \"key\""
+msgstr "Stage #%(number)s: missing \"key\""
+
+msgid "Тип процесса должен совпадать с рецептом (%(process_type)s)"
+msgstr "Process type must match the recipe (%(process_type)s)"
+
+msgid "Укажите время в формате MM:SS, например 8:15"
+msgstr "Enter time in MM:SS format, e.g. 8:15"
+
+msgid "Push/pull указывают в стопах от -5 до +5"
+msgstr "Push/pull is given in stops from -5 to +5"
+
+msgid "Тип процесса нельзя изменить после создания рецепта."
+msgstr "Process type cannot be changed after the recipe is created."
+
+msgid "Нельзя изменить тип процесса у пресета с рецептом. Измените тип в самом рецепте."
+msgstr "Cannot change the process type of a preset linked to a recipe. Change it in the recipe itself."
+
+msgid "Поле \"recipes\" должно быть массивом"
+msgstr "The \"recipes\" field must be an array"
+
+# ---- API: materials ----
+msgid "Количество не может быть отрицательным"
+msgstr "Quantity cannot be negative"
+
+msgid "Исходное количество не может быть отрицательным"
+msgstr "Initial quantity cannot be negative"
+
+msgid "Максимум использований должен быть не менее 1"
+msgstr "Maximum uses must be at least 1"
+
+msgid "Текущие использований не могут быть отрицательными"
+msgstr "Current uses cannot be negative"
+
+msgid "Остаток не может превышать исходное количество"
+msgstr "Remaining quantity cannot exceed the initial quantity"
+
+msgid "Текущие использований не могут превышать максимум"
+msgstr "Current uses cannot exceed the maximum"
+
+msgid "Ошибка при списании пленки"
+msgstr "Failed to write off the film"
+
+msgid "Ошибка экспорта: %(error)s"
+msgstr "Export error: %(error)s"
+
+msgid "Ошибка генерации шаблона: %(error)s"
+msgstr "Template generation error: %(error)s"
+
+msgid "Поле \"items\" должно быть массивом"
+msgstr "The \"items\" field must be an array"
+
+msgid "Химикат нельзя использовать (израсходован или недоступен)"
+msgstr "The chemical cannot be used (exhausted or unavailable)"
+
+msgid "Срок годности химиката истек"
+msgstr "The chemical has expired"
+
+msgid "Не указано количество использованного химиката"
+msgstr "The amount of chemical used is not specified"
+
+msgid "Количество должно быть положительным числом"
+msgstr "The quantity must be a positive number"
+
+msgid "Некорректное количество"
+msgstr "Invalid quantity"
+
+msgid "Недостаточно химиката. Доступно: %(quantity)s %(unit)s"
+msgstr "Not enough chemical. Available: %(quantity)s %(unit)s"
+
+msgid "использований"
+msgstr "uses"
+
+msgid "Ошибка создания записи об использовании"
+msgstr "Failed to create the usage record"
+
+msgid "Ошибка при использовании химиката"
+msgstr "Failed to use the chemical"
+
+# ---- API: scans ----
+msgid "Параметры from/to должны быть положительными целыми числами"
+msgstr "The from/to parameters must be positive integers"
+
+# ---- API: notifications ----
+msgid "Ошибка при получении настроек: %(error)s"
+msgstr "Failed to load settings: %(error)s"
+
+msgid "Ошибка при обновлении настроек: %(error)s"
+msgstr "Failed to update settings: %(error)s"
+
+msgid "Email не указан в профиле. Укажите email на странице профиля."
+msgstr "Email is not set in the profile. Please set it on the profile page."
+
+msgid "Письмо не отправлено"
+msgstr "The email was not sent"
+
+msgid "Письмо отправлено на %(email)s"
+msgstr "Email sent to %(email)s"
+
+msgid "Ошибка при получении статистики использования"
+msgstr "Failed to load usage statistics"
+
+# ---- Generic import error ----
+msgid "Внутренняя ошибка: %(error)s"
+msgstr "Internal error: %(error)s"
+
+
+# ---- Model display labels ----
+msgid "Цвет"
+msgstr "Color"
+
+msgid "Цветная"
+msgstr "Color"
+
+msgid "Ч/Б"
+msgstr "B&W"
+
+msgid "Негатив"
+msgstr "Negative"
+
+msgid "Обращаемая"
+msgstr "Reversal"
+
+msgid "Слайд"
+msgstr "Slide"
+
+msgid "Лист"
+msgstr "Sheet"
+
+msgid "Листовая"
+msgstr "Sheet"
+
+msgid "135 (35 мм)"
+msgstr "135 (35 mm)"
+
+msgid "Порошок"
+msgstr "Powder"
+
+msgid "Жидкость"
+msgstr "Liquid"
+
+msgid "Концентрат"
+msgstr "Concentrate"
+
+msgid "мл"
+msgstr "ml"
+
+msgid "л"
+msgstr "l"
+
+msgid "г"
+msgstr "g"
+
+msgid "кг"
+msgstr "kg"
+
+msgid "Объем"
+msgstr "Volume"
+
+msgid "Ресурс"
+msgstr "Resource"
+
+# ---- Dashboards / digest ----
+msgid "рабочий раствор"
+msgstr "working solution"
+
+msgid "концентрат"
+msgstr "concentrate"
+
+msgid "разведение %(ratio)s"
+msgstr "dilution %(ratio)s"
+
+msgid "%(current)s/%(max)s использований"
+msgstr "%(current)s/%(max)s uses"
+
+msgid "остаток %(percent)s%%"
+msgstr "remaining %(percent)s%%"
+
+msgid "до %(date)s"
+msgstr "until %(date)s"
+
+msgid "%(quantity)s шт."
+msgstr "%(quantity)s pcs."
+
+msgid "Заканчиваются"
+msgstr "Running low"
+
+msgid "Просроченные"
+msgstr "Expired"
+
+msgid "Скоро истекают"
+msgstr "Expiring soon"
+
+msgid "Исчерпан ресурс"
+msgstr "Exhausted"
+
+msgid "Без типа"
+msgstr "No type"
+
+msgid "Сводка за %(date)s"
+msgstr "Summary for %(date)s"
+
+msgid "Сводка за неделю · %(date)s"
+msgstr "Weekly summary · %(date)s"
+
+msgid "%(films)s позиций плёнок, %(chemicals)s позиций химии"
+msgstr "%(films)s film items, %(chemicals)s chemical items"
+
+msgid "%(count)s позиция плёнки"
+msgid_plural "%(count)s позиций плёнок"
+msgstr[0] "%(count)s film item"
+msgstr[1] "%(count)s film items"
+
+msgid "%(count)s позиция химии"
+msgid_plural "%(count)s позиций химии"
+msgstr[0] "%(count)s chemical item"
+msgstr[1] "%(count)s chemical items"
+
+# ---- Email content (services.py) ----
+msgid "[Photochem] Добро пожаловать!"
+msgstr "[Photochem] Welcome!"
+
+msgid "неизвестно"
+msgstr "unknown"
+
+msgid "ПРОСРОЧЕНА"
+msgstr "EXPIRED"
+
+msgid "Плёнка"
+msgstr "Film"
+
+msgid "Срок годности"
+msgstr "Expiry date"
+
+msgid "Списано"
+msgstr "Written off"
+
+msgid "Осталось"
+msgstr "Remaining"
+
+msgid "Всего плёнки"
+msgstr "Total film"
+
+msgid "[Photochem] Списание плёнки: %(name)s"
+msgstr "[Photochem] Film written off: %(name)s"
+
+msgid "Списание плёнки"
+msgstr "Film write-off"
+
+msgid "Списана плёнка: %(name)s"
+msgstr "Film written off: %(name)s"
+
+msgid "Одна катушка списана из запаса."
+msgstr "One roll was written off from your stock."
+
+msgid "Открыть фотоплёнки"
+msgstr "Open films"
+
+msgid "Название"
+msgstr "Name"
+
+msgid "Тип учёта"
+msgstr "Accounting type"
+
+msgid "[Photochem] Списание химиката: %(name)s"
+msgstr "[Photochem] Chemical written off: %(name)s"
+
+msgid "Списание химиката"
+msgstr "Chemical write-off"
+
+msgid "Списан химикат: %(name)s"
+msgstr "Chemical written off: %(name)s"
+
+msgid "Использование записано в журнал."
+msgstr "The usage has been logged."
+
+msgid "Открыть химикаты"
+msgstr "Open chemicals"
+
+msgid "[Photochem] Сводка запаса — %(date)s"
+msgstr "[Photochem] Inventory summary — %(date)s"
+
+msgid "[Photochem] Тестовое уведомление"
+msgstr "[Photochem] Test notification"
+
+msgid "Проверка email"
+msgstr "Email check"
+
+msgid "Email-уведомления работают"
+msgstr "Email notifications are working"
+
+msgid "Это тестовое письмо из Photochem. Если вы его видите, значит доставка писем настроена."
+msgstr "This is a test email from Photochem. If you can see it, email delivery is configured."
+
+# ---- Import diagnostics (RowError, XLSX cell validation) ----
+msgid "Строка должна быть объектом"
+msgstr "Row must be an object"
+
+msgid "Поле %(field)s обязательно"
+msgstr "Field %(field)s is required"
+
+msgid "Поле %(field)s обязательно (положительное целое)"
+msgstr "Field %(field)s is required (positive integer)"
+
+msgid "Поле %(field)s обязательно (не менее %(minimum)s)"
+msgstr "Field %(field)s is required (at least %(minimum)s)"
+
+msgid "ISO: %(error)s"
+msgstr "ISO: %(error)s"
+
+msgid "Количество: %(error)s"
+msgstr "Quantity: %(error)s"
+
+msgid "Дата: %(error)s"
+msgstr "Date: %(error)s"
+
+msgid "Тип химиката «%(name)s» не найден в справочнике. Доступные: %(available)s. Обратитесь к администратору, чтобы добавить тип."
+msgstr "Chemical type \"%(name)s\" was not found in the catalog. Available: %(available)s. Contact the administrator to add the type."
+
+msgid "Тип химиката «%(name)s» не найден в справочнике. Обратитесь к администратору, чтобы добавить тип."
+msgstr "Chemical type \"%(name)s\" was not found in the catalog. Contact the administrator to add the type."
+
+msgid "Колонка %(column)s содержит некорректный JSON: %(error)s"
+msgstr "Column %(column)s contains invalid JSON: %(error)s"
+
+msgid "Колонка %(column)s должна содержать JSON-объект"
+msgstr "Column %(column)s must contain a JSON object"
+
+msgid "Колонка %(column)s: поле «stages» должно быть непустым массивом"
+msgstr "Column %(column)s: the \"stages\" field must be a non-empty array"
+
+msgid "Колонка %(column)s: этап #%(number)s должен быть объектом"
+msgstr "Column %(column)s: stage #%(number)s must be an object"
+
+msgid "Колонка %(column)s: у этапа #%(number)s нет поля «key»"
+msgstr "Column %(column)s: stage #%(number)s has no \"key\" field"
+
+msgid "Не удалось распознать тип процесса: %(value)r. Допустимые: %(allowed)s"
+msgstr "Could not recognize process type: %(value)r. Allowed: %(allowed)s"
+
+msgid "Не удалось сгенерировать уникальное имя (1000 коллизий)"
+msgstr "Could not generate a unique name (1000 collisions)"
+
+msgid "Некорректная дата (Excel serial): %(value)r"
+msgstr "Invalid date (Excel serial): %(value)r"
+
+msgid "Ожидалось число, получено: %(value)r"
+msgstr "Expected a number, got: %(value)r"
+
+msgid "Некорректное число: %(value)r"
+msgstr "Invalid number: %(value)r"
+
+msgid "Ожидалось целое число, получено: %(value)r"
+msgstr "Expected an integer, got: %(value)r"
+
+msgid "Ожидалось «Да» или «Нет», получено: %(value)r"
+msgstr "Expected \"Yes\" or \"No\", got: %(value)r"
+
+msgid "Ожидалось «Yes» или «No», получено: %(value)r"
+msgstr "Expected \"Yes\" or \"No\", got: %(value)r"
+
+msgid "Некорректное значение %(field)s: %(value)r. Допустимые: %(allowed)s"
+msgstr "Invalid value of %(field)s: %(value)r. Allowed: %(allowed)s"
+
+msgid "Время проявки: укажите MM:SS (например, 9:15) или минуты"
+msgstr "Development time: enter MM:SS (e.g. 9:15) or minutes"
+
+msgid "Ссылка должна начинаться с http:// или https://: %(link)r"
+msgstr "Link must start with http:// or https://: %(link)r"
+
+msgid "Ошибка отправки: %(error)s"
+msgstr "Send error: %(error)s"
+
+
+# ---- XLSX column headers ----
+msgid "ISO"
+msgstr "ISO"
+
+msgid "Формат"
+msgstr "Format"
+
+msgid "Тип плёнки"
+msgstr "Film type"
+
+msgid "Цветность"
+msgstr "Color type"
+
+msgid "Цена за катушку"
+msgstr "Price per roll"
+
+msgid "Производитель"
+msgstr "Brand"
+
+msgid "Тип химиката"
+msgstr "Chemical type"
+
+msgid "Единица"
+msgstr "Unit"
+
+msgid "Исходное количество"
+msgstr "Initial quantity"
+
+msgid "Макс. использований"
+msgstr "Max uses"
+
+msgid "Использовано"
+msgstr "Current uses"
+
+msgid "Рекомендация производителя"
+msgstr "Manufacturer recommendation"
+
+msgid "Рабочий раствор"
+msgstr "Working solution"
+
+msgid "Коэффициент разведения"
+msgstr "Dilution ratio"
+
+msgid "Место хранения"
+msgstr "Storage location"
+
+msgid "Цена"
+msgstr "Price"
+
+msgid "Примечания"
+msgstr "Notes"
+
+msgid "Проявитель"
+msgstr "Developer"
+
+msgid "Разбавление"
+msgstr "Dilution"
+
+msgid "Время 135"
+msgstr "Time 135"
+
+msgid "Время 120"
+msgstr "Time 120"
+
+msgid "Время лист"
+msgstr "Time sheet"
+
+msgid "Температура"
+msgstr "Temperature"
+
+msgid "Заметки"
+msgstr "Notes"
+
+msgid "Этапы (не редактировать)"
+msgstr "Stages (do not edit)"
+
+msgid "Дата"
+msgstr "Date"
+
+msgid "Локация"
+msgstr "Location"
+
+msgid "Камера"
+msgstr "Camera"
+
+msgid "Объективы"
+msgstr "Lenses"
+
+msgid "Время (MM:SS)"
+msgstr "Time (MM:SS)"
+
+msgid "Лаборатория"
+msgstr "Lab name"
+
+msgid "Комментарии"
+msgstr "Comments"
+
+msgid "Ссылка"
+msgstr "Link"
+
+msgid "Количество"
+msgstr "Quantity"
+
+# ---- XLSX cell validation / admin labels ----
+msgid "Некорректное значение: %(field)s"
+msgstr "Invalid value: %(field)s"
+
+msgid "Выберите значение из выпадающего списка"
+msgstr "Choose a value from the drop-down list"
+
+msgid "Выберите «Дома» или «Лаборатория»"
+msgstr "Choose Home or Lab"
+
+msgid "Дома или Лаборатория"
+msgstr "Home or Lab"
+
+msgid "Некорректный тип процесса"
+msgstr "Invalid process type"
+
+msgid "Тип процесса"
+msgstr "Process type"
+
+msgid "Тип проявки"
+msgstr "Development type"
+
+msgid "Ч/Б, Ч/Б обращаемый, E-6 (Слайд) или C-41 (Негатив)"
+msgstr "B&W, B&W reversal, E-6 (Slide) or C-41 (Negative)"
+
+msgid "Выберите формат из списка"
+msgstr "Choose the format from the list"
+
+msgid "Негативная / Обращаемая / Слайд"
+msgstr "Negative / Reversal / Slide"
+
+msgid "Цветная / Черно-белая"
+msgstr "Color / B&W"
+
+msgid "Администрирование"
+msgstr "Administration"
+
+msgid "Администрирование приложения"
+msgstr "Application administration"
+
+
+msgid "Получатель"
+msgstr "Recipient"
+
+msgid "Сайт"
+msgstr "Site"
+
+msgid "Настроить уведомления"
+msgstr "Manage notifications"
+
+# ---- Email templates ----
+msgid "Сводка Photochem"
+msgstr "Photochem summary"
+
+msgid "Заметки и запас фотолаборатории"
+msgstr "Darkroom notes and inventory"
+
+msgid "Вы получили это письмо, потому что включили уведомления в Photochem."
+msgstr "You received this email because you enabled notifications in Photochem."
+
+msgid "Управление уведомлениями"
+msgstr "Manage notifications"
+
+msgid "Добро пожаловать в Photochem"
+msgstr "Welcome to Photochem"
+
+msgid "Короткий старт в Photochem"
+msgstr "A quick start in Photochem"
+
+msgid "Здравствуйте, %(display_name)s!"
+msgstr "Hello, %(display_name)s!"
+
+msgid "Добро пожаловать в Photochem — приложение для аналоговых фотографов."
+msgstr "Welcome to Photochem — an app for analog photographers."
+
+msgid "Что здесь можно делать:"
+msgstr "What you can do here:"
+
+msgid "Вести библиотеку рецептов проявки: плёнка, проявитель, время."
+msgstr "Keep a library of development recipes: film, developer, time."
+
+msgid "Считать время с поправкой на температуру."
+msgstr "Calculate time with temperature compensation."
+
+msgid "Использовать таймер с подсказками по агитации."
+msgstr "Use the timer with agitation prompts."
+
+msgid "Учитывать плёнки и химикаты, следить за остатками и сроками."
+msgstr "Track films and chemicals, watch stock levels and expiry dates."
+
+msgid "Открыть Photochem"
+msgstr "Open Photochem"
+
+msgid "Если будут вопросы или предложения — просто ответьте на это письмо."
+msgstr "If you have questions or suggestions, just reply to this email."
+
+msgid "Вы зарегистрировались в Photochem. Настроить уведомления можно в"
+msgstr "You signed up for Photochem. You can manage notifications in"
+
+msgid "профиле"
+msgstr "your profile"
+
+msgid "Вы зарегистрировались в Photochem."
+msgstr "You signed up for Photochem."
+
+msgid "Служебное письмо администратору Photochem."
+msgstr "Service email for the Photochem administrator."
+
+# ---- Digest templates ----
+msgid "Сводка запаса Photochem"
+msgstr "Photochem inventory summary"
+
+msgid "Сводка запаса"
+msgstr "Inventory summary"
+
+msgid "Плёнки"
+msgstr "Films"
+
+msgid "позиций"
+msgstr "items"
+
+msgid "катушек"
+msgstr "rolls"
+
+msgid "Химикаты"
+msgstr "Chemicals"
+
+msgid "Всего по запасу:"
+msgstr "Total inventory value:"
+
+msgid "Требует внимания"
+msgstr "Needs attention"
+
+msgid "Требует внимания:"
+msgstr "Needs attention:"
+
+msgid "Формат %(format)s"
+msgstr "Format %(format)s"
+
+msgid "Тип · Цвет"
+msgstr "Type · Color"
+
+msgid "Кол-во"
+msgstr "Qty"
+
+msgid "Годен до"
+msgstr "Expires"
+
+msgid "шт."
+msgstr "pcs."
+
+msgid "Тип"
+msgstr "Type"
+
+msgid "Состояние"
+msgstr "State"
+
+msgid "Остаток"
+msgstr "Remaining"
+
+msgid "Срок"
+msgstr "Expiry"
+
+msgid "Плёнок пока нет."
+msgstr "No films yet."
+
+msgid "Плёнки:"
+msgstr "Films:"
+
+msgid "Химикаты:"
+msgstr "Chemicals:"
+
+msgid "Химикатов пока нет."
+msgstr "No chemicals yet."
+
+msgid "до"
+msgstr "until"
+
+msgid "%(counter)s позиция"
+msgid_plural "%(counter)s позиций"
+msgstr[0] "%(counter)s item"
+msgstr[1] "%(counter)s items"
+
+msgid "%(counter)s катушка"
+msgid_plural "%(counter)s катушек"
+msgstr[0] "%(counter)s roll"
+msgstr[1] "%(counter)s rolls"
+
+msgid "Кадров на катушке должно быть не менее 1"
+msgstr "Frames must be at least 1"
+
+msgid "Кадров на катушке: %(error)s"
+msgstr "Frames: %(error)s"
+
+msgid "Поле %(field)s: целое число не менее %(minimum)s"
+msgstr "Field %(field)s: an integer not less than %(minimum)s"
+
+msgid "Некорректная дата: %(value)r. Ожидалось ДД.ММ.ГГГГ, ГГГГ-ММ-ДД или ММ.ГГГГ"
+msgstr "Invalid date: %(value)r. Expected DD.MM.YYYY, YYYY-MM-DD or MM.YYYY"
+#: user/ (подтверждение email и сброс пароля)
+msgid "Email обязателен: на него придёт ссылка подтверждения."
+msgstr "Email is required: we will send a confirmation link to it."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "[Photochem] Подтвердите email"
+msgstr "[Photochem] Confirm your email"
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "[Photochem] Сброс пароля"
+msgstr "[Photochem] Password reset"
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Для вашей учётной записи запросили сброс пароля. Нажмите кнопку ниже и задайте новый пароль."
+msgstr "A password reset was requested for your account. Use the button below to set a new password."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Для вашей учётной записи запросили сброс пароля. Откройте ссылку и задайте новый пароль."
+msgstr "A password reset was requested for your account. Open the link and set a new password."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Если вы не запрашивали сброс, пароль остался прежним — просто проигнорируйте письмо."
+msgstr "If you did not request a reset, the password is unchanged — just ignore this email."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Если вы не регистрировались в Photochem, просто проигнорируйте письмо."
+msgstr "If you did not sign up for Photochem, just ignore this email."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Если кнопка не работает, откройте ссылку в браузере:"
+msgstr "If the button does not work, open the link in your browser:"
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Задать новый пароль"
+msgstr "Set a new password"
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Остался один шаг, чтобы войти в Photochem"
+msgstr "One step left to sign in to Photochem"
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Отправить письмо подтверждения повторно"
+msgstr "Resend the confirmation email"
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Писем отправлено: %(sent)s, пропущено: %(skipped)s"
+msgstr "Emails sent: %(sent)s, skipped: %(skipped)s"
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Подтвердите email"
+msgstr "Confirm your email"
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Подтвердите email: ссылка отправлена на адрес из профиля."
+msgstr "Confirm your email: a link has been sent to the address in your profile."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Подтвердите адрес электронной почты, чтобы войти в Photochem."
+msgstr "Confirm your email address to sign in to Photochem."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Подтвердить email"
+msgstr "Confirm email"
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Подтвердить email вручную"
+msgstr "Confirm email manually"
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Подтверждение email включено, но SMTP не настроен: письма не уходят. Подтверждайте аккаунты вручную."
+msgstr "Email verification is on, but SMTP is not configured: emails are not delivered. Verify accounts manually."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Подтверждено и активировано: %(count)s"
+msgstr "Confirmed and activated: %(count)s"
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Регистрация временно закрыта."
+msgstr "Registration is temporarily closed."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Сброс пароля"
+msgstr "Password reset"
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Слишком много запросов. Попробуйте позже."
+msgstr "Too many requests. Please try again later."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Ссылка действует %(expires_hours)s ч и срабатывает один раз."
+msgstr "The link is valid for %(expires_hours)s hours and works once."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Ссылка для восстановления доступа к Photochem"
+msgstr "Link to restore access to Photochem"
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Ссылка недействительна. Запросите письмо ещё раз."
+msgstr "The link is invalid. Request the email again."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Ссылка недействительна. Запросите сброс пароля ещё раз."
+msgstr "The link is invalid. Request the password reset again."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Ссылка устарела. Запросите письмо ещё раз."
+msgstr "The link has expired. Request the email again."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Ссылка устарела. Запросите сброс пароля ещё раз."
+msgstr "The link has expired. Request the password reset again."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Укажите email или логин."
+msgstr "Enter your email or username."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Это письмо отправлено автоматически: оно восстанавливает доступ и не зависит от настроек уведомлений."
+msgstr "This email was sent automatically: it restores access and does not depend on notification settings."
+
+#: user/ (подтверждение email и сброс пароля)
+msgid "Это письмо отправлено автоматически: оно подтверждает адрес и не зависит от настроек уведомлений."
+msgstr "This email was sent automatically: it confirms the address and does not depend on notification settings."
+
+#: knowledge/serializers.py
+msgid "Такая камера уже есть в базе знаний"
+msgstr "This camera is already in the knowledge base"
+
+#: knowledge/serializers.py
+msgid "Такой объектив уже есть в базе знаний"
+msgstr "This lens is already in the knowledge base"
+
+#: knowledge/serializers.py
+msgid "Такой проявитель уже есть в базе знаний"
+msgstr "This developer is already in the knowledge base"
+
+#: knowledge/serializers.py
+msgid "Такая плёнка уже есть в базе знаний"
+msgstr "This film is already in the knowledge base"
+
+#: knowledge/serializers.py
+msgid "Такая лаборатория уже есть в базе знаний"
+msgstr "This lab is already in the knowledge base"
+
+#: knowledge/serializers.py
+msgid "Теги должны быть списком"
+msgstr "Tags must be a list"
+
+#: knowledge/import_service.py
+msgid "Рейтинг должен быть от 1 до 5"
+msgstr "Rating must be from 1 to 5"

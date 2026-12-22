@@ -1,0 +1,117 @@
+{
+  "app": {
+    "name": "Photochem"
+  },
+  "help": {
+    "openArticle": "Open the help article for this section"
+  },
+  "nav": {
+    "recipes": "Recipes",
+    "catalog": "Scan catalog",
+    "films": "Films",
+    "chemicals": "Chemistry",
+    "materials": "Materials",
+    "knowledge": "Knowledge base",
+    "developers": "Developers",
+    "knowledgeFilms": "Films",
+    "labs": "Labs",
+    "cameras": "Cameras",
+    "lenses": "Lenses",
+    "timer": "Timer",
+    "calculators": "Calculators",
+    "about": "About",
+    "admin": "Administration",
+    "profile": "Profile",
+    "logout": "Log out",
+    "login": "Log in",
+    "register": "Sign up",
+    "toggleNavigation": "Toggle navigation"
+  },
+  "theme": {
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme"
+  },
+  "language": {
+    "label": "Interface language",
+    "sectionTitle": "Interface language",
+    "sectionHint": "The interface switches immediately and is remembered in this browser.",
+    "current": "Current language: {{language}}",
+    "switchTo": "Switch to {{language}}",
+    "names": {
+      "ru": "Russian",
+      "en": "English"
+    },
+    "short": {
+      "ru": "RU",
+      "en": "EN"
+    }
+  },
+  "footer": {
+    "version": "Version: {{version}}"
+  },
+  "actions": {
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "saving": "Saving...",
+    "create": "Create",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "copy": "Duplicate",
+    "back": "Back",
+    "retry": "Retry",
+    "close": "Close",
+    "export": "Export",
+    "import": "Import",
+    "search": "Search",
+    "reset": "Reset",
+    "refresh": "Refresh",
+    "createNew": "Create",
+    "viewAll": "Show all",
+    "details": "Details"
+  },
+  "pagination": {
+    "perPage": "Per page",
+    "all": "All",
+    "range": "{{from}}–{{to}} of {{total}}"
+  },
+  "confirm": {
+    "deleteTitle": "Confirm deletion",
+    "deleteMessage": "Are you sure you want to delete this item? This action cannot be undone."
+  },
+  "unsaved": {
+    "title": "There are unsaved changes",
+    "message": "If you leave now, the entered data will be lost.",
+    "leave": "Leave without saving",
+    "stay": "Stay",
+    "timerTitle": "Development in progress",
+    "timerMessage": "If you leave now, the stage countdown will be lost and the process will have to be started from scratch.",
+    "timerLeave": "Abort and leave"
+  },
+  "fileExport": {
+    "success": "File exported successfully!",
+    "error": "Failed to export the file!"
+  },
+  "errors": {
+    "tooManyRequests": "Too many requests. Wait a minute and refresh the page."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page doesn't exist or has moved. Check the address or go back home.",
+    "errorTitle": "Something went wrong",
+    "errorText": "The page failed to load. Reload it — your saved data is safe.",
+    "home": "Home",
+    "back": "Back",
+    "reload": "Reload"
+  },
+  "units": {
+    "pcs": "pcs",
+    "ml": "ml",
+    "l": "l",
+    "g": "g",
+    "kg": "kg",
+    "min": "min",
+    "sec": "s"
+  }
+}
