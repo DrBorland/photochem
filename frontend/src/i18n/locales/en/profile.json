@@ -62,6 +62,7 @@
       "offHint": "Password sign-in plus a one-time code from an authenticator app (Google Authenticator, Aegis, 1Password, iOS Passwords).",
       "onHint": "The app code is requested at every sign-in. The password below confirms that the action is really yours.",
       "enable": "Enable",
+      "working": "Please wait…",
       "disable": "Disable",
       "regenerate": "New recovery codes",
       "passwordLabel": "Password",
@@ -88,7 +89,8 @@
         "alreadyEnabled": "Two-factor authentication is already enabled. Disable it first.",
         "disabled": "Two-factor authentication is disabled on this instance.",
         "tooMany": "Too many attempts. Try again later.",
-        "failed": "Could not complete the action. Try again later."
+        "failed": "Could not complete the action. Try again later.",
+        "passwordRequired": "Enter the password"
       }
     },
     "errors": {

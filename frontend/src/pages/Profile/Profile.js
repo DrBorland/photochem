@@ -728,12 +728,6 @@ const Profile = () => {
             </div>
           </div>
 
-          {/* Двухфакторная защита (TOTP) */}
-          <TotpSettings
-            authTokens={authTokens}
-            totpEnabled={authConfig.totp_enabled}
-          />
-
           {/* Панель действий */}
           <div className="profile-actions card mb-4">
             <div className="card-body d-flex justify-content-end gap-2 flex-wrap">
@@ -760,6 +754,13 @@ const Profile = () => {
             </div>
           </div>
         </form>
+
+        {/* Двухфакторная защита (TOTP): своя форма — вне общей формы профиля,
+            иначе вложенные <form> ломают отправку */}
+        <TotpSettings
+          authTokens={authTokens}
+          totpEnabled={authConfig.totp_enabled}
+        />
 
         <NotificationSettings
           authTokens={authTokens}

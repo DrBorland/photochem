@@ -1,8 +1,12 @@
 // frontend/src/pages/Profile/TotpSettings.js
 // Двухфакторная защита (TOTP): включение, резервные коды, отключение.
-// Секрет показывается один раз при включении, резервные коды — один раз
-// при включении и перегенерации: сервер хранит только их хеши.
-import { useState, useEffect, useCallback } from "react";
+//
+// Здесь намеренно НЕТ <form>: кнопки — type="button", значения читаются из
+// полей по ref и уходят только телом POST /api/totp/*. Нативная отправка
+// формы недопустима: без method браузер шлёт поля в query-string, и пароль
+// оказывается в адресной строке и access-логах. По той же причине у полей
+// нет атрибута name — без него контрол не попадает в данные формы вообще.
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
   BiShieldQuarter,
@@ -45,6 +49,19 @@ const describeError = (error, t) => {
   return t("profile.totp.errors.failed");
 };
 
+// Значения берём из DOM, а не из состояния React: менеджеры паролей
+// заполняют поле, не вызывая onChange, и в состоянии тогда пусто.
+const readValue = (ref) => (ref.current?.value || "").trim();
+const clearValue = (ref) => {
+  if (ref.current) ref.current.value = "";
+};
+
+const enterTo = (action) => (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  action();
+};
+
 const TotpSettings = ({ authTokens, totpEnabled = true }) => {
   const { t } = useTranslation();
 
@@ -54,15 +71,34 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
   const [formError, setFormError] = useState("");
 
   // Мастер включения: пароль → QR и секрет → код → резервные коды.
-  const [password, setPassword] = useState("");
   const [setup, setSetup] = useState(null);
-  const [code, setCode] = useState("");
   // Резервные коды показываем один раз — потом сервер их уже не отдаст.
   const [recoveryCodes, setRecoveryCodes] = useState([]);
-  // Пароль для отключения и перегенерации кодов — отдельный шаг.
-  const [passwordAction, setPasswordAction] = useState("");
+
+  const setupPasswordRef = useRef(null);
+  const actionPasswordRef = useRef(null);
+  const codeRef = useRef(null);
 
   const authHeaders = { Authorization: `Bearer ${authTokens?.access}` };
+
+  // Если пароль уже успел попасть в URL (нативный сабмит старой версии),
+  // вычищаем его из адресной строки и текущей записи истории.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const leaked = [...params.keys()].filter((key) =>
+      key.toLowerCase().includes("totp")
+    );
+    if (leaked.length === 0) return;
+    leaked.forEach((key) => params.delete(key));
+    const query = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${query ? `?${query}` : ""}${
+        window.location.hash
+      }`
+    );
+  }, []);
 
   const fetchStatus = useCallback(async () => {
     try {
@@ -81,19 +117,24 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
     if (totpEnabled) fetchStatus();
   }, [totpEnabled, fetchStatus]);
 
-  const handleSetup = async (event) => {
-    event.preventDefault();
+
+  const handleSetup = async () => {
     setFormError("");
+    const value = readValue(setupPasswordRef);
+    if (!value) {
+      setFormError(t("profile.totp.errors.passwordRequired"));
+      return;
+    }
     setIsBusy(true);
     try {
       const response = await api.post(
         TOTP_SETUP_API,
-        { password },
+        { password: value },
         { headers: authHeaders }
       );
       setSetup(response.data || null);
-      setPassword("");
-      setCode("");
+      clearValue(setupPasswordRef);
+      clearValue(codeRef);
       setRecoveryCodes([]);
     } catch (error) {
       setFormError(describeError(error, t));
@@ -102,20 +143,19 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
     }
   };
 
-  const handleConfirm = async (event) => {
-    event.preventDefault();
+  const handleConfirm = async () => {
     setFormError("");
     setIsBusy(true);
     try {
       const response = await api.post(
         TOTP_CONFIRM_API,
-        { code: code.trim() },
+        { code: readValue(codeRef) },
         { headers: authHeaders }
       );
       const codes = response.data?.recovery_codes || [];
       setRecoveryCodes(codes);
       setSetup(null);
-      setCode("");
+      clearValue(codeRef);
       setStatus((prev) => ({
         ...prev,
         enabled: true,
@@ -130,14 +170,18 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
     }
   };
 
-  const handleDisable = async (event) => {
-    event.preventDefault();
+  const handleDisable = async () => {
     setFormError("");
+    const value = readValue(actionPasswordRef);
+    if (!value) {
+      setFormError(t("profile.totp.errors.passwordRequired"));
+      return;
+    }
     setIsBusy(true);
     try {
       await api.post(
         TOTP_DISABLE_API,
-        { password: passwordAction },
+        { password: value },
         { headers: authHeaders }
       );
       setStatus((prev) => ({
@@ -147,7 +191,7 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
         recovery_codes_left: 0,
       }));
       setRecoveryCodes([]);
-      setPasswordAction("");
+      clearValue(actionPasswordRef);
       setSetup(null);
       toast.success(t("profile.totp.disabledToast"));
     } catch (error) {
@@ -157,19 +201,23 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
     }
   };
 
-  const handleRegenerate = async (event) => {
-    event.preventDefault();
+  const handleRegenerate = async () => {
     setFormError("");
+    const value = readValue(actionPasswordRef);
+    if (!value) {
+      setFormError(t("profile.totp.errors.passwordRequired"));
+      return;
+    }
     setIsBusy(true);
     try {
       const response = await api.post(
         TOTP_RECOVERY_CODES_API,
-        { password: passwordAction },
+        { password: value },
         { headers: authHeaders }
       );
       const codes = response.data?.recovery_codes || [];
       setRecoveryCodes(codes);
-      setPasswordAction("");
+      clearValue(actionPasswordRef);
       setStatus((prev) => ({
         ...prev,
         recovery_codes_left: codes.length,
@@ -255,7 +303,7 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
                 <code className="d-block mb-3 user-select-all">
                   {setup.secret}
                 </code>
-                <form onSubmit={handleConfirm} className="row g-2">
+                <div className="row g-2">
                   <div className="col-sm-6">
                     <label htmlFor="totpCode" className="form-label">
                       {t("profile.totp.codeLabel")}
@@ -264,19 +312,18 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
                       type="text"
                       className="form-control font-monospace"
                       id="totpCode"
-                      name="totpCode"
-                      value={code}
-                      onChange={(e) => setCode(e.target.value)}
+                      ref={codeRef}
                       placeholder="123456"
                       inputMode="numeric"
                       autoComplete="one-time-code"
-                      required
+                      onKeyDown={enterTo(handleConfirm)}
                     />
                   </div>
                   <div className="col-sm-6 d-flex align-items-end gap-2">
                     <button
-                      type="submit"
+                      type="button"
                       className="btn btn-primary"
+                      onClick={handleConfirm}
                       disabled={isBusy}
                     >
                       <BiCheckCircle className="me-1" />
@@ -287,7 +334,7 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
                       className="btn btn-outline-secondary"
                       onClick={() => {
                         setSetup(null);
-                        setCode("");
+                        clearValue(codeRef);
                         setFormError("");
                       }}
                       disabled={isBusy}
@@ -295,11 +342,13 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
                       {t("profile.totp.cancel")}
                     </button>
                   </div>
-                </form>
+                </div>
               </div>
             </div>
           </div>
         ) : status.enabled ? (
+
+
           <div>
             <p className="mb-2">
               <span className="badge bg-success me-2">
@@ -313,7 +362,7 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
               </span>
             </p>
             <p className="small text-muted">{t("profile.totp.onHint")}</p>
-            <form className="row g-2" onSubmit={handleDisable}>
+            <div className="row g-2">
               <div className="col-sm-5">
                 <label htmlFor="totpPassword" className="visually-hidden">
                   {t("profile.totp.passwordLabel")}
@@ -322,12 +371,9 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
                   type="password"
                   className="form-control"
                   id="totpPassword"
-                  name="totpPassword"
-                  value={passwordAction}
-                  onChange={(e) => setPasswordAction(e.target.value)}
+                  ref={actionPasswordRef}
                   placeholder={t("profile.totp.passwordPlaceholder")}
                   autoComplete="current-password"
-                  required
                 />
               </div>
               <div className="col-sm-7 d-flex flex-wrap gap-2">
@@ -335,26 +381,27 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
                   type="button"
                   className="btn btn-outline-dark"
                   onClick={handleRegenerate}
-                  disabled={isBusy || !passwordAction}
+                  disabled={isBusy}
                 >
                   <BiRefresh className="me-1" />
                   {t("profile.totp.regenerate")}
                 </button>
                 <button
-                  type="submit"
+                  type="button"
                   className="btn btn-outline-danger"
-                  disabled={isBusy || !passwordAction}
+                  onClick={handleDisable}
+                  disabled={isBusy}
                 >
                   <BiXCircle className="me-1" />
                   {t("profile.totp.disable")}
                 </button>
               </div>
-            </form>
+            </div>
           </div>
         ) : (
           <div>
             <p className="small text-muted">{t("profile.totp.offHint")}</p>
-            <form className="row g-2" onSubmit={handleSetup}>
+            <div className="row g-2">
               <div className="col-sm-5">
                 <label htmlFor="totpSetupPassword" className="visually-hidden">
                   {t("profile.totp.passwordLabel")}
@@ -363,25 +410,36 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
                   type="password"
                   className="form-control"
                   id="totpSetupPassword"
-                  name="totpSetupPassword"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  ref={setupPasswordRef}
                   placeholder={t("profile.totp.passwordPlaceholder")}
                   autoComplete="current-password"
-                  required
+                  onKeyDown={enterTo(handleSetup)}
                 />
               </div>
               <div className="col-sm-7">
                 <button
-                  type="submit"
+                  type="button"
                   className="btn btn-primary"
-                  disabled={isBusy || !password}
+                  onClick={handleSetup}
+                  disabled={isBusy}
                 >
-                  <BiKey className="me-1" />
-                  {t("profile.totp.enable")}
+                  {isBusy ? (
+                    <>
+                      <span
+                        className="spinner-border spinner-border-sm me-2"
+                        aria-hidden="true"
+                      ></span>
+                      {t("profile.totp.working")}
+                    </>
+                  ) : (
+                    <>
+                      <BiKey className="me-1" />
+                      {t("profile.totp.enable")}
+                    </>
+                  )}
                 </button>
               </div>
-            </form>
+            </div>
           </div>
         )}
       </div>

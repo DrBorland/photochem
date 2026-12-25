@@ -54,6 +54,16 @@ const mockApi = ({ savedEmail = "" } = {}) => {
     if (url === "/notification-settings/") {
       return Promise.resolve({ data: NOTIFICATION_SETTINGS });
     }
+    if (url === "/totp/") {
+      return Promise.resolve({
+        data: {
+          available: true,
+          enabled: false,
+          pending: false,
+          recovery_codes_left: 0,
+        },
+      });
+    }
     return Promise.reject(new Error(`Неожиданный GET ${url}`));
   });
 };
@@ -302,6 +312,41 @@ describe("Profile — подтверждение email", () => {
 
     await screen.findByText("user@example.com");
     expect(screen.queryByText("Email не подтверждён")).not.toBeInTheDocument();
+  });
+});
+
+
+
+describe("Profile — двухфакторная защита (TOTP)", () => {
+  test("«Включить» отправляет только /totp/setup/ и показывает QR", async () => {
+    mockApi();
+    api.put.mockResolvedValue({ data: buildProfile("") });
+    api.post.mockResolvedValue({
+      data: {
+        secret: "ABCDEF",
+        provisioning_uri: "otpauth://totp/Photochem:admin?secret=ABCDEF",
+        qr: "data:image/png;base64,AAA",
+      },
+    });
+
+    renderProfile();
+
+    const passwordInput = await screen.findByPlaceholderText("Текущий пароль");
+    await userEvent.type(passwordInput, "StrongPass!234");
+    await userEvent.click(screen.getByRole("button", { name: "Включить" }));
+
+    expect(await screen.findByText("ABCDEF")).toBeInTheDocument();
+    expect(
+      screen.getByAltText("QR-код для приложения-аутентификатора")
+    ).toBeInTheDocument();
+    expect(api.post).toHaveBeenCalledWith(
+      "/totp/setup/",
+      { password: "StrongPass!234" },
+      expect.anything()
+    );
+    // Регрессия: TOTP-форма не должна быть вложена в общую форму профиля,
+    // иначе тот же клик отправляет ещё и сохранение профиля.
+    expect(api.put).not.toHaveBeenCalled();
   });
 });
 
