@@ -202,5 +202,5 @@ else
     echo "    Start the rest with:"
     echo "      docker compose up -d"
     echo "    or:"
-    echo "      cd .. && ./deploy.sh master"
+    echo "      cd .. && ./deploy.sh main"
 fi
