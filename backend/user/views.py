@@ -18,11 +18,12 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from photochem_backend.core.logger import get_logger
 
-from . import rate_limits, tokens
+from . import otp, rate_limits, tokens, totp
 from .models import UserActionToken
 from .onboarding import queue_onboarding_emails
 from .serializers import (
     MyTokenObtainPairSerializer,
+    login_token_payload,
     UserProfileSerializer,
     UserSerializer,
 )
@@ -31,9 +32,24 @@ from .verification import (
     is_email_verified,
     mark_email_unverified,
     mark_email_verified,
+    needs_verification,
 )
 
 logger = get_logger(__name__)
+
+
+def _set_refresh_cookie(response, refresh):
+    """Refresh-токен живёт только в HttpOnly-cookie: JS его не читает."""
+    response.set_cookie(
+        'refresh_token',
+        refresh,
+        max_age=settings.SIMPLE_JWT['REFRESH_TOKEN_LIFETIME'].total_seconds(),
+        httponly=True,
+        secure=not settings.DEBUG,
+        samesite='Lax',
+        path='/'
+    )
+    return response
 
 
 class MyTokenObtainPairView(TokenObtainPairView):
@@ -52,20 +68,21 @@ class MyTokenObtainPairView(TokenObtainPairView):
             serializer = self.get_serializer(data=request.data)
             serializer.is_valid(raise_exception=True)
 
+            # Второй фактор: пароль верный, но токенов ещё нет. Фронтенд
+            # покажет поле для кода и вызовет /api/token/totp/.
+            if serializer.otp_challenge:
+                logger.info(f"Authentication requires TOTP | {user_info}")
+                return Response({
+                    'otp_required': True,
+                    'challenge': serializer.otp_challenge,
+                })
+
             response = Response({
                 'access': serializer.validated_data['access']
             })
 
             if 'refresh' in serializer.validated_data:
-                response.set_cookie(
-                    'refresh_token',
-                    serializer.validated_data['refresh'],
-                    max_age=settings.SIMPLE_JWT['REFRESH_TOKEN_LIFETIME'].total_seconds(),
-                    httponly=True,
-                    secure=not settings.DEBUG,
-                    samesite='Lax',
-                    path='/'
-                )
+                _set_refresh_cookie(response, serializer.validated_data['refresh'])
 
             logger.debug(f"Authentication succeeded | {user_info}")
             return response
@@ -96,21 +113,109 @@ class CustomTokenRefreshView(TokenRefreshView):
             response = super().post(request, *args, **kwargs)
             if response.status_code == 200:
                 new_refresh = response.data['refresh']
-                response.set_cookie(
-                    'refresh_token',
-                    new_refresh,
-                    max_age=settings.SIMPLE_JWT['REFRESH_TOKEN_LIFETIME'].total_seconds(),
-                    httponly=True,
-                    secure=not settings.DEBUG,
-                    samesite='Lax',
-                    path='/'
-                )
+                _set_refresh_cookie(response, new_refresh)
                 del response.data['refresh']
                 logger.debug(f"Token refreshed successfully | {user_info}")
             return response
         except Exception as e:
             logger.warning(f"Invalid refresh token: {str(e)} | {user_info}")
             return Response({'error': 'Invalid refresh token'}, status=status.HTTP_401_UNAUTHORIZED)
+
+class TOTPLoginView(APIView):
+    """POST /api/token/totp/ — второй шаг входа: код из аутентификатора.
+
+    Пароль уже проверен на первом шаге: ``/api/token/`` вернул ``challenge``
+    вместо токенов. Здесь принимается только код — TOTP или один из
+    резервных, — и выдаётся обычная пара access + refresh-cookie.
+    """
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    # 5 попыток в минуту с IP. Поверх этого — лимит на пользователя
+    # (rate_limits: 5 попыток за 15 минут): код короткий, перебор должен
+    # быть невыгоден даже в пределах одного аккаунта.
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'totp'
+
+    @staticmethod
+    def _expired_response():
+        """Вызов просрочен или недействителен — просим войти заново."""
+        return Response(
+            {
+                'code': 'invalid_challenge',
+                'detail': _(
+                    'Сессия входа истекла. Введите логин и пароль заново.'
+                ),
+            },
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    def post(self, request):
+        challenge = request.data.get('challenge') or ''
+        code = request.data.get('code') or ''
+
+        try:
+            user_id = otp.read_challenge(challenge)
+        except otp.ChallengeError as e:
+            logger.info(f"TOTP login rejected: challenge {e}")
+            return self._expired_response()
+
+        user = User.objects.filter(pk=user_id).first()
+        user_info = f"user={user.username if user else 'unknown'}"
+        if user is None or not user.is_active:
+            logger.info(f"TOTP login rejected: no active user | {user_info}")
+            return self._expired_response()
+
+        if rate_limits.hit('totp', str(user.pk)):
+            logger.warning(f"TOTP login throttled | {user_info}")
+            return Response(
+                {
+                    'code': 'too_many_attempts',
+                    'detail': _('Слишком много попыток. Попробуйте позже.'),
+                },
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+
+        # Адрес могли сменить между шагами: пароль верный, но вход закрыт.
+        # Ответ тот же, что у /api/token/, — фронтенд предложит письмо.
+        if needs_verification(user):
+            raise PermissionDenied({
+                'code': 'email_not_verified',
+                'detail': _(
+                    'Подтвердите email: ссылка отправлена на адрес из профиля.'
+                ),
+                'email': user.email,
+            })
+
+        method = totp.verify_code(user, code)
+        if method is None:
+            logger.info(f"TOTP login failed: wrong code | {user_info}")
+            return Response(
+                {
+                    'code': 'invalid_code',
+                    'detail': _(
+                        'Неверный код. Проверьте время на устройстве.'
+                    ),
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        rate_limits.reset('totp', str(user.pk))
+        payload = login_token_payload(user)
+        response = Response({
+            'access': payload['access'],
+            'username': payload['username'],
+            'is_superuser': payload['is_superuser'],
+            'email': payload['email'],
+            'first_name': payload['first_name'],
+            'last_name': payload['last_name'],
+        })
+        _set_refresh_cookie(response, payload['refresh'])
+        logger.info(
+            f"Authentication succeeded via TOTP ({method}) | {user_info}"
+        )
+        return response
+
 
 @permission_classes([AllowAny])
 class LogoutView(APIView):
@@ -463,7 +568,150 @@ class AuthConfigView(APIView):
             'email_delivery_configured': bool(
                 getattr(settings, 'EMAIL_DELIVERY_CONFIGURED', False)
             ),
+            # Доступна ли двухфакторная защита на этом инстансе: если нет,
+            # раздел в профиле не показывается.
+            'totp_enabled': bool(getattr(settings, 'TOTP_ENABLED', True)),
         })
+
+
+def _totp_password_error(request):
+    """Проверка пароля перед действиями с двухфакторной защитой.
+
+    Пароль подтверждает, что действие делает владелец аккаунта, а не тот,
+    кто просто увёл access-токен с открытой вкладки. Возвращает готовый
+    ответ с ошибкой или ``None``, если пароль верный.
+    """
+    password = request.data.get('password') or ''
+    if not password or not request.user.check_password(password):
+        return Response(
+            {'password': [_('Неверный пароль.')]},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    return None
+
+
+def _totp_disabled_response():
+    return Response(
+        {
+            'code': 'disabled',
+            'detail': _('Двухфакторная защита выключена на этом инстансе.'),
+        },
+        status=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+class TOTPStatusView(APIView):
+    """GET /api/totp/ — включена ли защита и сколько резервных кодов осталось."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response({
+            'available': totp.is_available(),
+            **totp.status_for(request.user),
+        })
+
+
+class TOTPSetupView(APIView):
+    """POST /api/totp/setup/ — новый секрет и QR для аутентификатора.
+
+    Секрет ещё не действует: вход спрашивает код только после подтверждения
+    (``/api/totp/confirm/``). Повторный вызов перевыпускает неподтверждённый
+    секрет; включённую защиту сначала нужно отключить.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        error = _totp_password_error(request)
+        if error:
+            return error
+        if not totp.is_available():
+            return _totp_disabled_response()
+        if totp.status_for(request.user)['enabled']:
+            return Response(
+                {
+                    'code': 'already_enabled',
+                    'detail': _(
+                        'Защита уже включена. Сначала отключите её.'
+                    ),
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        device, uri = totp.start_setup(request.user)
+        logger.info(f"TOTP setup started | user={request.user.username}")
+        return Response({
+            'secret': device.secret,
+            'provisioning_uri': uri,
+            'qr': totp.qr_data_url(uri),
+        })
+
+
+class TOTPConfirmView(APIView):
+    """POST /api/totp/confirm/ — подтверждение секрета кодом.
+
+    В ответ приходят резервные коды: показываются один раз, в базе — хеши.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if not totp.is_available():
+            return _totp_disabled_response()
+        codes = totp.confirm(request.user, request.data.get('code') or '')
+        if codes is None:
+            logger.info(f"TOTP confirm failed | user={request.user.username}")
+            return Response(
+                {
+                    'code': 'invalid_code',
+                    'detail': _(
+                        'Код не подошёл. Проверьте время на устройстве.'
+                    ),
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        logger.info(f"TOTP enabled | user={request.user.username}")
+        return Response({'enabled': True, 'recovery_codes': codes})
+
+
+class TOTPRecoveryCodesView(APIView):
+    """POST /api/totp/recovery-codes/ — новая порция резервных кодов.
+
+    Старые коды сгорают: иначе резервные коды копились бы без ограничений.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        error = _totp_password_error(request)
+        if error:
+            return error
+        codes = totp.regenerate_recovery_codes(request.user)
+        if codes is None:
+            return Response(
+                {
+                    'code': 'not_enabled',
+                    'detail': _('Двухфакторная защита не включена.'),
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        logger.info(f"TOTP recovery codes regenerated | user={request.user.username}")
+        return Response({'recovery_codes': codes})
+
+
+class TOTPDisableView(APIView):
+    """POST /api/totp/disable/ — отключение защиты по паролю."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        error = _totp_password_error(request)
+        if error:
+            return error
+        totp.disable(request.user)
+        logger.info(f"TOTP disabled | user={request.user.username}")
+        return Response({'enabled': False})
 
 
 class UserProfileView(APIView):

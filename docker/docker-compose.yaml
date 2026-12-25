@@ -25,6 +25,8 @@ x-app-env: &app-env
   DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-photochem@localhost}
   ADMIN_EMAIL: ${ADMIN_EMAIL:-}
   SERVER_NAME: ${SERVER_NAME:-photochem}
+  TOTP_ENABLED: ${TOTP_ENABLED:-True}
+  TOTP_ISSUER: ${TOTP_ISSUER:-Photochem}
 
 x-app-build: &app-build
   context: ..

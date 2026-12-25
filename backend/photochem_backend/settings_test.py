@@ -48,5 +48,7 @@ REST_FRAMEWORK = {
         'verify': None,
         'resend': None,
         'password_reset': None,
+        # Второй шаг входа (код из аутентификатора).
+        'totp': None,
     },
 }

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BiLogIn, BiEnvelope } from "react-icons/bi";
+import { BiLogIn, BiEnvelope, BiShieldQuarter } from "react-icons/bi";
 import { toast } from "react-toastify";
 import api from "../../api/api";
 import { useAuth } from "../../hooks/useAuth";
@@ -19,7 +19,12 @@ const Login = () => {
   // Аккаунт существует и пароль верный, но адрес не подтверждён.
   const [unverifiedEmail, setUnverifiedEmail] = useState("");
   const [isResending, setIsResending] = useState(false);
-  const { isAuthenticated, loginUser } = useAuth();
+  // Второй шаг входа: пароль верный, включена двухфакторная защита.
+  // challenge приходит от /token/ и живёт 5 минут.
+  const [totpChallenge, setTotpChallenge] = useState("");
+  const [totpCode, setTotpCode] = useState("");
+  const [totpError, setTotpError] = useState("");
+  const { isAuthenticated, loginUser, verifyTotpLogin } = useAuth();
   const authConfig = useAuthConfig();
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,7 +50,51 @@ const Login = () => {
     const result = await loginUser(event, setIsLoading);
     if (result?.code === "email_not_verified") {
       setUnverifiedEmail(result.email || username);
+    } else if (result?.code === "otp_required") {
+      // Пароль верный, но включён второй фактор — просим код.
+      setTotpChallenge(result.challenge || "");
+      setTotpCode("");
+      setTotpError("");
     }
+  };
+
+  // Второй шаг: код из приложения-аутентификатора или резервный код.
+  const handleTotpSubmit = async (event) => {
+    event.preventDefault();
+    setTotpError("");
+    const result = await verifyTotpLogin(
+      totpChallenge,
+      totpCode.trim(),
+      setIsLoading
+    );
+    if (result?.ok) return;
+    if (result?.code === "email_not_verified") {
+      // Адрес перестал быть подтверждённым — возвращаемся к шагу пароля,
+      // где страница покажет баннер с кнопкой повторной отправки письма.
+      setUnverifiedEmail(result.email || username);
+      setTotpChallenge("");
+      return;
+    }
+    if (result?.code === "too_many_attempts") {
+      setTotpError(t("login.otp.tooManyAttempts"));
+      return;
+    }
+    if (result?.code === "no_connection") {
+      setTotpError(t("login.otp.noConnection"));
+      return;
+    }
+    if (result?.code === "invalid_challenge") {
+      setTotpError(t("login.otp.sessionExpired"));
+      setTotpChallenge("");
+      return;
+    }
+    setTotpError(t("login.otp.invalidCode"));
+  };
+
+  const handleTotpBack = () => {
+    setTotpChallenge("");
+    setTotpCode("");
+    setTotpError("");
   };
 
   const handleResend = async () => {
@@ -96,6 +145,67 @@ const Login = () => {
         </div>
       )}
 
+      {totpChallenge ? (
+        <form onSubmit={handleTotpSubmit}>
+          <div className="alert alert-info small" role="status">
+            {t("login.otp.hint")}
+          </div>
+          <div className="mb-3">
+            <label htmlFor="totpCode" className="form-label">
+              {t("login.otp.label")}
+            </label>
+            <input
+              type="text"
+              className={`form-control ${totpError ? "is-invalid" : ""}`}
+              id="totpCode"
+              name="totpCode"
+              value={totpCode}
+              onChange={(e) => setTotpCode(e.target.value)}
+              placeholder={t("login.otp.placeholder")}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              autoFocus
+              required
+            />
+            {totpError ? (
+              <div className="invalid-feedback">{totpError}</div>
+            ) : (
+              <div className="form-text">{t("login.otp.backupHint")}</div>
+            )}
+          </div>
+          <div className="d-grid mb-2">
+            <button
+              type="submit"
+              className="btn btn-primary btn-lg"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <span
+                    className="spinner-border spinner-border-sm me-2"
+                    aria-hidden="true"
+                  ></span>
+                  {t("login.otp.submitting")}
+                </>
+              ) : (
+                <>
+                  <BiShieldQuarter className="me-2" />
+                  {t("login.otp.submit")}
+                </>
+              )}
+            </button>
+          </div>
+          <div className="text-center">
+            <button
+              type="button"
+              className="btn btn-link btn-sm text-decoration-none"
+              onClick={handleTotpBack}
+            >
+              {t("login.otp.back")}
+            </button>
+          </div>
+        </form>
+      ) : (
       <form onSubmit={handleSubmit}>
         <div className="mb-3">
           <label htmlFor="username" className="form-label">
@@ -154,6 +264,7 @@ const Login = () => {
           </button>
         </div>
       </form>
+      )}
 
       {authConfig.registration_enabled && (
         <div className="text-center mt-4">

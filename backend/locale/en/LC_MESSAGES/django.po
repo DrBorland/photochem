@@ -901,3 +901,44 @@ msgstr "Tags must be a list"
 #: knowledge/import_service.py
 msgid "Рейтинг должен быть от 1 до 5"
 msgstr "Rating must be from 1 to 5"
+
+#: user/ (двухфакторная защита TOTP)
+msgid "Двухфакторная защита выключена на этом инстансе."
+msgstr "Two-factor authentication is disabled on this instance."
+
+#: user/
+msgid "Двухфакторная защита не включена."
+msgstr "Two-factor authentication is not enabled."
+
+#: user/
+msgid "Защита уже включена. Сначала отключите её."
+msgstr "Two-factor authentication is already enabled. Disable it first."
+
+#: user/
+msgid "Код не подошёл. Проверьте время на устройстве."
+msgstr "The code did not match. Check the time on your device."
+
+#: user/
+msgid "Неверный код. Проверьте время на устройстве."
+msgstr "Wrong code. Check the time on your device."
+
+#: user/
+msgid "Неверный пароль."
+msgstr "Wrong password."
+
+#: user/
+msgid "Сессия входа истекла. Введите логин и пароль заново."
+msgstr "The sign-in session has expired. Enter your username and password again."
+
+#: user/
+msgid "Слишком много попыток. Попробуйте позже."
+msgstr "Too many attempts. Try again later."
+
+#: user/management/commands/totp_reset.py
+msgid "TOTP сброшен: %(count)s"
+msgstr "TOTP reset: %(count)s"
+
+#: user/admin.py
+msgid "Сбросить TOTP (вход снова только по паролю)"
+msgstr "Reset TOTP (sign-in by password only again)"
+

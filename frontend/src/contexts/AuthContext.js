@@ -22,11 +22,13 @@ import {
 } from "../utils/currency";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PROFILE_QUERY_KEY } from "../queryClient";
+import { TOTP_LOGIN_API } from "../constants";
 
 const AuthContext = createContext({
   isAuthenticated: false,
   setAuth: () => {},
   loginUser: async () => {},
+  verifyTotpLogin: async () => {},
   logoutUser: async () => {},
   authTokens: null,
   loading: true,
@@ -153,6 +155,21 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Общий финал успешного входа: не важно, пароль это был или второй фактор.
+  const applyLoginSuccess = useCallback(
+    (data) => {
+      setAuthTokens(data);
+      const decoded = jwtDecode(data.access);
+      applyDecodedUser(decoded, updateUserData);
+      updateUserData({ email: data.email || "" });
+      setAuth(true);
+      localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem("auth_last_check", String(Date.now()));
+      navigate("/", { replace: true });
+    },
+    [navigate, updateUserData]
+  );
+
   const loginUser = async (e, setIsLoading) => {
     e.preventDefault();
     const target = e.target;
@@ -169,15 +186,16 @@ export const AuthProvider = ({ children }) => {
       );
 
       if (response.status === 200) {
-        const data = response.data;
-        setAuthTokens(data);
-        const decoded = jwtDecode(data.access);
-        applyDecodedUser(decoded, updateUserData);
-        updateUserData({ email: data.email || "" });
-        setAuth(true);
-        localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, JSON.stringify(data));
-        localStorage.setItem("auth_last_check", String(Date.now()));
-        navigate("/", { replace: true });
+        // Второй фактор: пароль верный, но токенов сервер не выдал —
+        // возвращаем вызов, чтобы страница входа попросила код.
+        if (response.data?.otp_required) {
+          return {
+            ok: false,
+            code: "otp_required",
+            challenge: response.data.challenge || "",
+          };
+        }
+        applyLoginSuccess(response.data);
       } else {
         toast.error(t("login.errors.invalidCredentials"));
       }
@@ -204,6 +222,46 @@ export const AuthProvider = ({ children }) => {
       }
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // Второй шаг входа: код из аутентификатора или резервный код.
+  // challenge получен от /token/ и живёт 5 минут.
+  const verifyTotpLogin = async (challenge, code, setIsLoading) => {
+    setIsLoading?.(true);
+    try {
+      const response = await api.post(
+        TOTP_LOGIN_API,
+        { challenge, code },
+        { withCredentials: true }
+      );
+      if (response.status === 200) {
+        applyLoginSuccess(response.data);
+        return { ok: true };
+      }
+      return { ok: false, code: "invalid_code" };
+    } catch (error) {
+      const errorCode = error.response?.data?.code;
+      console.error("TOTP login failed:", error);
+      if (
+        error.response?.status === 403 &&
+        errorCode === "email_not_verified"
+      ) {
+        return {
+          ok: false,
+          code: "email_not_verified",
+          email: error.response?.data?.email || "",
+        };
+      }
+      if (error.response?.status === 429) {
+        return { ok: false, code: "too_many_attempts" };
+      }
+      if (isNetworkError(error)) {
+        return { ok: false, code: "no_connection" };
+      }
+      return { ok: false, code: errorCode || "invalid_code" };
+    } finally {
+      setIsLoading?.(false);
     }
   };
 
@@ -347,6 +405,7 @@ export const AuthProvider = ({ children }) => {
     isAuthenticated,
     setAuth,
     loginUser,
+    verifyTotpLogin,
     logoutUser,
     authTokens,
     loading,

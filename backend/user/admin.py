@@ -8,9 +8,10 @@
 
 from django.conf import settings
 from django.contrib import admin, messages
+from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
 
-from .models import UserActionToken, UserProfile
+from .models import UserActionToken, UserProfile, UserTOTP
 from .verification import activate, is_email_verified, mark_email_verified
 
 
@@ -82,6 +83,43 @@ class UserProfileAdmin(admin.ModelAdmin):
             _('Писем отправлено: %(sent)s, пропущено: %(skipped)s')
             % {'sent': sent, 'skipped': skipped},
             messages.SUCCESS if sent else messages.WARNING,
+        )
+
+
+@admin.register(UserTOTP)
+class UserTOTPAdmin(admin.ModelAdmin):
+    """TOTP-секреты: только просмотр и сброс.
+
+    Сам секрет в админке не показываем (как и хеши токенов действий):
+    посмотреть его незачем, а скопировать чужой ключ — соблазн. Сброс
+    удаляет секрет и резервные коды — вход снова только по паролю.
+    """
+
+    list_display = ('user', 'confirmed_at', 'last_used_step', 'updated_at')
+    list_filter = (('confirmed_at', admin.EmptyFieldListFilter),)
+    search_fields = ('user__username', 'user__email')
+    exclude = ('secret',)
+    readonly_fields = (
+        'user', 'confirmed_at', 'last_used_step', 'created_at', 'updated_at',
+    )
+    actions = ('reset_totp',)
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.action(description=_('Сбросить TOTP (вход снова только по паролю)'))
+    def reset_totp(self, request, queryset):
+        from .totp import disable
+
+        users = list(queryset.values_list('user', flat=True))
+        for user_id in users:
+            user = User.objects.filter(pk=user_id).first()
+            if user is not None:
+                disable(user)
+        self.message_user(
+            request,
+            _('TOTP сброшен: %(count)s') % {'count': len(users)},
+            messages.SUCCESS,
         )
 
 

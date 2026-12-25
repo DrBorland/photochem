@@ -11,7 +11,7 @@ from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from user.models import UserActionToken
+from user.models import UserActionToken, UserTOTP
 
 
 class Command(BaseCommand):
@@ -44,6 +44,10 @@ class Command(BaseCommand):
             f"  PASSWORD_RESET_TIMEOUT        = "
             f"{settings.PASSWORD_RESET_TIMEOUT_HOURS} ч"
         )
+        self.stdout.write(
+            f"  TOTP_ENABLED                  = "
+            f"{flag(getattr(settings, 'TOTP_ENABLED', True))}"
+        )
 
         unverified = User.objects.filter(
             is_active=False, is_staff=False, profile__email_verified_at__isnull=True,
@@ -51,10 +55,14 @@ class Command(BaseCommand):
         active_tokens = UserActionToken.objects.filter(
             used_at__isnull=True, expires_at__gt=timezone.now(),
         ).count()
+        with_totp = UserTOTP.objects.filter(
+            confirmed_at__isnull=False,
+        ).count()
 
         self.stdout.write('')
         self.stdout.write(f'Неподтверждённых аккаунтов: {unverified}')
         self.stdout.write(f'Действующих токенов: {active_tokens}')
+        self.stdout.write(f'Аккаунтов с TOTP: {with_totp}')
 
         if settings.EMAIL_VERIFICATION_REQUIRED and not settings.EMAIL_DELIVERY_CONFIGURED:
             self.stdout.write(self.style.WARNING(

@@ -99,3 +99,67 @@ class UserActionToken(models.Model):
     @property
     def is_used(self):
         return self.used_at is not None
+
+
+
+class UserTOTP(models.Model):
+    """TOTP-секрет пользователя (второй фактор при входе).
+
+    Секрет появляется при включении защиты и работает только после
+    подтверждения кодом: пока ``confirmed_at`` пуст, вход второй фактор не
+    спрашивает — иначе неотсканированный QR заблокировал бы аккаунт.
+
+    ``last_used_step`` — номер последнего принятого 30-секундного шага:
+    не даёт применить один и тот же код дважды (анти-реплей).
+    """
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='totp',
+    )
+    secret = models.CharField('Секрет (base32)', max_length=64)
+    confirmed_at = models.DateTimeField(
+        'Подтверждён', null=True, blank=True,
+        help_text='Пусто — секрет выдан, но кодом ещё не подтверждён',
+    )
+    last_used_step = models.BigIntegerField(
+        'Последний принятый шаг', null=True, blank=True,
+    )
+    created_at = models.DateTimeField('Создан', auto_now_add=True)
+    updated_at = models.DateTimeField('Обновлён', auto_now=True)
+
+    class Meta:
+        verbose_name = 'TOTP-устройство'
+        verbose_name_plural = 'TOTP-устройства'
+
+    def __str__(self):
+        state = 'включён' if self.confirmed_at else 'не подтверждён'
+        return f'{self.user.username} ({state})'
+
+
+class TOTPRecoveryCode(models.Model):
+    """Одноразовый резервный код на случай потери телефона.
+
+    Как и у токенов действий, в базе только SHA-256-хеш: сырые коды
+    показываются один раз при включении (или перегенерации).
+    """
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='totp_recovery_codes',
+    )
+    code_hash = models.CharField('Хеш кода', max_length=64)
+    used_at = models.DateTimeField('Использован', null=True, blank=True)
+    created_at = models.DateTimeField('Создан', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Резервный код TOTP'
+        verbose_name_plural = 'Резервные коды TOTP'
+        indexes = [
+            models.Index(
+                fields=['user', 'code_hash'],
+                name='totp_recovery_lookup_idx',
+            ),
+        ]

@@ -12,7 +12,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from unittest.mock import patch
 import re
 from io import StringIO
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone as dt_timezone
 from django.core import mail
 from django.core.management import call_command
 from django.test import override_settings
@@ -21,8 +21,13 @@ from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 
 from notifications.models import NotificationSettings
 from photochem_backend.core.middleware import UserLanguageMiddleware
-from user import tokens
-from user.models import UserActionToken, UserProfile
+from user import otp, tokens, totp
+from user.models import (
+    TOTPRecoveryCode,
+    UserActionToken,
+    UserProfile,
+    UserTOTP,
+)
 from user.verification import is_email_verified, mark_email_verified
 
 
@@ -1110,4 +1115,463 @@ class EmailChangeTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, ['new@example.com'])
+
+class TOTPAlgorithmTests(TestCase):
+    """RFC 4226/6238: наша реализация совпадает с эталонными примерами."""
+
+    # Секрет «12345678901234567890» в base32 — известный пример из RFC 4226.
+    RFC_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
+
+    def moment_at(self, step):
+        return datetime.fromtimestamp(step * otp.PERIOD, tz=dt_timezone.utc)
+
+    def test_codes_match_rfc4226_vectors(self):
+        # 6-значные HOTP-значения из RFC 4226, приложение D (счётчики 0..5).
+        expected = ['755224', '287082', '359152', '969429', '338314', '254676']
+        for step, code in enumerate(expected):
+            self.assertEqual(otp.code_for_step(self.RFC_SECRET, step), code)
+
+    def test_verify_accepts_current_code(self):
+        step = 1000
+        code = otp.code_for_step(self.RFC_SECRET, step)
+
+        self.assertEqual(
+            otp.verify(self.RFC_SECRET, code, moment=self.moment_at(step)),
+            step,
+        )
+
+    def test_verify_accepts_neighbour_steps_within_window(self):
+        step = 1000
+        for offset in (-1, 1):
+            code = otp.code_for_step(self.RFC_SECRET, step + offset)
+            self.assertEqual(
+                otp.verify(
+                    self.RFC_SECRET, code, moment=self.moment_at(step),
+                ),
+                step + offset,
+            )
+
+    def test_verify_rejects_steps_outside_window(self):
+        code = otp.code_for_step(self.RFC_SECRET, 998)
+
+        self.assertIsNone(
+            otp.verify(self.RFC_SECRET, code, moment=self.moment_at(1000))
+        )
+
+    def test_verify_rejects_reused_step(self):
+        """Тот же код второй раз не принимается (анти-реплей)."""
+        step = 1000
+        code = otp.code_for_step(self.RFC_SECRET, step)
+
+        self.assertIsNone(
+            otp.verify(
+                self.RFC_SECRET, code,
+                moment=self.moment_at(step), last_used_step=step,
+            )
+        )
+
+    def test_verify_rejects_garbage(self):
+        moment = self.moment_at(1000)
+        for bad in ('', '12345', '1234567', 'abcdef', '------'):
+            self.assertIsNone(
+                otp.verify(self.RFC_SECRET, bad, moment=moment)
+            )
+
+    def test_provisioning_uri_has_required_parameters(self):
+        uri = otp.provisioning_uri('ABCDEF', 'alice', issuer='Photochem')
+
+        self.assertTrue(uri.startswith('otpauth://totp/'))
+        self.assertIn('secret=ABCDEF', uri)
+        self.assertIn('issuer=Photochem', uri)
+        self.assertIn('algorithm=SHA1', uri)
+        self.assertIn('digits=6', uri)
+        self.assertIn('period=30', uri)
+
+    def test_recovery_code_hash_is_normalized(self):
+        self.assertEqual(
+            otp.hash_recovery_code('A1B2-C3D4-E5'),
+            otp.hash_recovery_code(' a1b2c3d4e5 '),
+        )
+        self.assertNotEqual(
+            otp.hash_recovery_code('a1b2c3d4e5'),
+            otp.hash_recovery_code('a1b2c3d4e6'),
+        )
+
+    def test_generated_recovery_codes_are_unique(self):
+        codes = otp.generate_recovery_codes()
+
+        self.assertEqual(len(codes), otp.RECOVERY_CODE_COUNT)
+        self.assertEqual(len(set(codes)), len(codes))
+
+
+class TOTPProfileTests(APITestCase):
+    """Включение и отключение защиты из профиля."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user(
+            username='alice',
+            password='StrongPass!234',
+            email='alice@example.com',
+        )
+
+    def setUp(self):
+        cache.clear()
+        self.client.force_authenticate(self.user)
+
+    def setup_device(self, password='StrongPass!234'):
+        return self.client.post(
+            '/api/totp/setup/', {'password': password}, format='json'
+        )
+
+    def enable_device(self):
+        """Полный цикл включения: секрет → код → подтверждение."""
+        secret = self.setup_device().data['secret']
+        code = otp.code_for_step(secret, otp.current_step())
+        response = self.client.post(
+            '/api/totp/confirm/', {'code': code}, format='json'
+        )
+        return secret, response
+
+    def test_status_is_disabled_by_default(self):
+        response = self.client.get('/api/totp/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data['available'])
+        self.assertFalse(response.data['enabled'])
+        self.assertFalse(response.data['pending'])
+        self.assertEqual(response.data['recovery_codes_left'], 0)
+
+    def test_status_requires_authentication(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get('/api/totp/')
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_setup_requires_password(self):
+        response = self.client.post('/api/totp/setup/', {}, format='json')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('password', response.data)
+        self.assertFalse(UserTOTP.objects.exists())
+
+    def test_setup_rejects_wrong_password(self):
+        response = self.setup_device(password='wrong-password')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('password', response.data)
+
+    def test_setup_returns_secret_qr_and_uri(self):
+        response = self.setup_device()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data['secret'])
+        self.assertIn(
+            response.data['secret'], response.data['provisioning_uri']
+        )
+        self.assertTrue(
+            response.data['qr'].startswith('data:image/png;base64,')
+        )
+        status_response = self.client.get('/api/totp/')
+        self.assertFalse(status_response.data['enabled'])
+        self.assertTrue(status_response.data['pending'])
+
+    def test_confirm_enables_and_returns_recovery_codes(self):
+        secret, response = self.enable_device()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data['enabled'])
+        self.assertEqual(
+            len(response.data['recovery_codes']), otp.RECOVERY_CODE_COUNT
+        )
+        device = UserTOTP.objects.get(user=self.user)
+        self.assertIsNotNone(device.confirmed_at)
+        self.assertEqual(device.secret, secret)
+        self.assertEqual(
+            TOTPRecoveryCode.objects.filter(user=self.user).count(),
+            otp.RECOVERY_CODE_COUNT,
+        )
+        status_response = self.client.get('/api/totp/')
+        self.assertTrue(status_response.data['enabled'])
+        self.assertEqual(
+            status_response.data['recovery_codes_left'],
+            otp.RECOVERY_CODE_COUNT,
+        )
+
+    def test_confirm_rejects_wrong_code(self):
+        self.setup_device()
+
+        response = self.client.post(
+            '/api/totp/confirm/', {'code': '000000'}, format='json'
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data['code'], 'invalid_code')
+        self.assertFalse(
+            UserTOTP.objects.filter(confirmed_at__isnull=False).exists()
+        )
+
+    def test_setup_while_enabled_is_rejected(self):
+        self.enable_device()
+
+        response = self.setup_device()
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data['code'], 'already_enabled')
+
+    def test_disable_requires_password_and_removes_device(self):
+        self.enable_device()
+
+        wrong = self.client.post(
+            '/api/totp/disable/', {'password': 'wrong'}, format='json'
+        )
+        self.assertEqual(wrong.status_code, 400)
+        self.assertTrue(UserTOTP.objects.filter(user=self.user).exists())
+
+        response = self.client.post(
+            '/api/totp/disable/',
+            {'password': 'StrongPass!234'},
+            format='json',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.data['enabled'])
+        self.assertFalse(UserTOTP.objects.exists())
+        self.assertFalse(TOTPRecoveryCode.objects.exists())
+
+    def test_recovery_codes_regeneration_replaces_old_codes(self):
+        self.enable_device()
+        old_hashes = set(
+            TOTPRecoveryCode.objects.values_list('code_hash', flat=True)
+        )
+
+        response = self.client.post(
+            '/api/totp/recovery-codes/',
+            {'password': 'StrongPass!234'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            len(response.data['recovery_codes']), otp.RECOVERY_CODE_COUNT
+        )
+        new_hashes = set(
+            TOTPRecoveryCode.objects.values_list('code_hash', flat=True)
+        )
+        self.assertFalse(old_hashes & new_hashes)
+
+    @override_settings(TOTP_ENABLED=False)
+    def test_setup_is_rejected_when_disabled_on_instance(self):
+        response = self.setup_device()
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data['code'], 'disabled')
+
+    @override_settings(TOTP_ENABLED=False)
+    def test_status_reports_unavailable_when_disabled_on_instance(self):
+        response = self.client.get('/api/totp/')
+
+        self.assertFalse(response.data['available'])
+
+
+
+class TOTPLoginTests(APITestCase):
+    """Вход в два шага: пароль (/api/token/) → код (/api/token/totp/)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user(
+            username='alice',
+            password='StrongPass!234',
+            email='alice@example.com',
+        )
+
+    def setUp(self):
+        cache.clear()
+
+    def enable_device(self):
+        secret = otp.generate_secret()
+        UserTOTP.objects.create(
+            user=self.user, secret=secret, confirmed_at=timezone.now(),
+        )
+        return secret
+
+    def login_step_one(self, password='StrongPass!234'):
+        return self.client.post(
+            '/api/token/',
+            {'username': 'alice', 'password': password},
+            format='json',
+        )
+
+    def login_step_two(self, challenge, code):
+        return self.client.post(
+            '/api/token/totp/',
+            {'challenge': challenge, 'code': code},
+            format='json',
+        )
+
+    def current_code(self, secret):
+        return otp.code_for_step(secret, otp.current_step())
+
+    def test_login_returns_challenge_instead_of_tokens(self):
+        self.enable_device()
+
+        response = self.login_step_one()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data['otp_required'])
+        self.assertTrue(response.data['challenge'])
+        self.assertNotIn('access', response.data)
+        self.assertNotIn('refresh_token', response.cookies)
+
+    def test_second_step_returns_tokens_and_refresh_cookie(self):
+        secret = self.enable_device()
+        challenge = self.login_step_one().data['challenge']
+
+        response = self.login_step_two(challenge, self.current_code(secret))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('access', response.data)
+        self.assertEqual(response.data['username'], 'alice')
+        self.assertIn('refresh_token', response.cookies)
+
+    def test_code_cannot_be_reused(self):
+        secret = self.enable_device()
+        challenge = self.login_step_one().data['challenge']
+        code = self.current_code(secret)
+        self.assertEqual(self.login_step_two(challenge, code).status_code, 200)
+
+        response = self.login_step_two(challenge, code)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data['code'], 'invalid_code')
+
+    def test_recovery_code_logs_in_once(self):
+        self.enable_device()
+        codes = totp.regenerate_recovery_codes(self.user)
+        challenge = self.login_step_one().data['challenge']
+
+        response = self.login_step_two(challenge, codes[0])
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('access', response.data)
+
+        again = self.login_step_two(challenge, codes[0])
+        self.assertEqual(again.status_code, 400)
+
+    def test_wrong_code_is_rejected(self):
+        self.enable_device()
+        challenge = self.login_step_one().data['challenge']
+
+        response = self.login_step_two(challenge, '000000')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data['code'], 'invalid_code')
+
+    def test_invalid_challenge_is_rejected(self):
+        self.enable_device()
+
+        response = self.login_step_two('not-a-challenge', '123456')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data['code'], 'invalid_challenge')
+
+    def test_wrong_password_still_rejected_before_totp(self):
+        self.enable_device()
+
+        response = self.login_step_one(password='wrong-password')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertNotIn('challenge', response.data)
+
+    def test_per_user_limit_blocks_code_bruteforce(self):
+        self.enable_device()
+        challenge = self.login_step_one().data['challenge']
+
+        for _ in range(5):
+            self.assertEqual(
+                self.login_step_two(challenge, '000000').status_code, 400
+            )
+        response = self.login_step_two(challenge, '000000')
+
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.data['code'], 'too_many_attempts')
+
+    @override_settings(TOTP_ENABLED=False)
+    def test_disabled_instance_keeps_single_step_login(self):
+        self.enable_device()
+
+        response = self.login_step_one()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('access', response.data)
+        self.assertNotIn('challenge', response.data)
+
+    @override_settings(EMAIL_VERIFICATION_REQUIRED=True)
+    def test_unverified_email_blocks_second_step(self):
+        secret = self.enable_device()
+        challenge = self.login_step_one().data['challenge']
+        UserProfile.objects.filter(user=self.user).update(
+            email_verified_at=None
+        )
+
+        response = self.login_step_two(challenge, self.current_code(secret))
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.data['code'], 'email_not_verified')
+
+
+
+class TOTPAuthConfigTests(APITestCase):
+    def test_totp_flag_is_exposed(self):
+        response = self.client.get('/api/auth-config/')
+
+        self.assertTrue(response.data['totp_enabled'])
+
+    @override_settings(TOTP_ENABLED=False)
+    def test_totp_flag_follows_settings(self):
+        response = self.client.get('/api/auth-config/')
+
+        self.assertFalse(response.data['totp_enabled'])
+
+
+class TOTPCommandTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='alice', password='StrongPass!234',
+            email='alice@example.com',
+        )
+        UserTOTP.objects.create(
+            user=self.user,
+            secret=otp.generate_secret(),
+            confirmed_at=timezone.now(),
+        )
+
+    def test_totp_reset_command_disables_device(self):
+        out = StringIO()
+
+        call_command('totp_reset', 'alice', stdout=out)
+
+        self.assertFalse(UserTOTP.objects.exists())
+        self.assertIn('TOTP сброшен', out.getvalue())
+
+    def test_totp_reset_command_accepts_email(self):
+        out = StringIO()
+
+        call_command('totp_reset', 'alice@example.com', stdout=out)
+
+        self.assertFalse(UserTOTP.objects.exists())
+
+    def test_totp_reset_command_reports_missing_device(self):
+        UserTOTP.objects.all().delete()
+        out = StringIO()
+
+        call_command('totp_reset', 'alice', stdout=out)
+
+        self.assertIn('не настроен', out.getvalue())
+
+    def test_totp_reset_command_unknown_user_raises(self):
+        from django.core.management.base import CommandError
+
+        with self.assertRaises(CommandError):
+            call_command('totp_reset', 'nobody', stdout=StringIO())
 

@@ -176,7 +176,18 @@ carry a “?” icon next to the heading that opens the matching article.
   `python manage.py verify_user <login>`; the confirmation and reset links are
   printed by `resend_verification` and `send_password_reset`, so they can be
   passed on by any means.
-- Instance state (flags, SMTP, number of unconfirmed accounts):
+- **Two-factor authentication (TOTP)** is enabled in the profile: password
+  sign-in plus a code from an authenticator app (Google Authenticator, Aegis,
+  1Password, iOS Passwords; RFC 6238, 6 digits, 30 s step). The profile shows a
+  QR code and the secret, and after confirming with a code hands out 8
+  one-time recovery codes (only their SHA-256 hashes are stored). Sign-in has
+  two steps: with TOTP enabled `/api/token/` answers
+  `{"otp_required": true, "challenge": "..."}` (the challenge lives 5 minutes),
+  and `POST /api/token/totp/` issues the tokens after checking the code or a
+  recovery code. Lost phone: a recovery code, the “Reset TOTP” action in the
+  admin, or `python manage.py totp_reset <login>`. `TOTP_ENABLED=False` turns
+  the second factor off for the whole instance (secrets are kept).
+- Instance state (flags, SMTP, number of unconfirmed accounts, TOTP accounts):
   `python manage.py auth_status`.
 - Tokens are stored as SHA-256 hashes only, are one-time and expiring; the link
   keeps the token in the fragment (`#token=...`), so it never reaches access
@@ -468,6 +479,10 @@ REGISTRATION_ENABLED=True
 EMAIL_VERIFICATION_REQUIRED=False
 EMAIL_VERIFICATION_TIMEOUT_HOURS=48
 PASSWORD_RESET_TIMEOUT_HOURS=2
+
+# Two-factor authentication (TOTP): instance-wide switch and QR issuer name
+TOTP_ENABLED=True
+TOTP_ISSUER=Photochem
 
 # Proxy (empty = no proxy)
 http_proxy=

@@ -10,6 +10,9 @@ import { AUTH_CONFIG_API } from "../constants";
 const DEFAULTS = {
   registration_enabled: true,
   email_verification_required: false,
+  // Двухфакторная защита доступна, пока сервер не сказал обратное:
+  // без ответа auth-config лучше показать раздел, чем спрятать.
+  totp_enabled: true,
 };
 
 let cached = null;
@@ -30,6 +33,7 @@ export const loadAuthConfig = async ({ force = false } = {}) => {
         email_verification_required: Boolean(
           data.email_verification_required
         ),
+        totp_enabled: data.totp_enabled !== false,
       };
       return cached;
     })

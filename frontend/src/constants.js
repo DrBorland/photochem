@@ -16,3 +16,13 @@ export const VERIFY_EMAIL_API = "/verify-email/";
 export const RESEND_VERIFICATION_API = "/resend-verification/";
 export const PASSWORD_RESET_API = "/password-reset/";
 export const PASSWORD_RESET_CONFIRM_API = "/password-reset/confirm/";
+
+// Двухфакторная защита (TOTP): код из аутентификатора.
+// Второй шаг входа — после /token/ с ответом otp_required.
+export const TOTP_LOGIN_API = "/token/totp/";
+// Настройки в профиле.
+export const TOTP_API = "/totp/";
+export const TOTP_SETUP_API = "/totp/setup/";
+export const TOTP_CONFIRM_API = "/totp/confirm/";
+export const TOTP_RECOVERY_CODES_API = "/totp/recovery-codes/";
+export const TOTP_DISABLE_API = "/totp/disable/";

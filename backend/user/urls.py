@@ -11,11 +11,29 @@ from .views import (
     ResendVerificationView,
     PasswordResetRequestView,
     PasswordResetConfirmView,
+    TOTPLoginView,
+    TOTPStatusView,
+    TOTPSetupView,
+    TOTPConfirmView,
+    TOTPRecoveryCodesView,
+    TOTPDisableView,
 )
 
 urlpatterns = [
     path('api/token/', MyTokenObtainPairView.as_view(), name='token_obtain_pair'),
+    # Второй шаг входа: код из аутентификатора (после /api/token/ с TOTP).
+    path('api/token/totp/', TOTPLoginView.as_view(), name='token_obtain_totp'),
     path('api/token/refresh/', CustomTokenRefreshView.as_view(), name='token_refresh'),
+    # Двухфакторная защита в профиле.
+    path('api/totp/', TOTPStatusView.as_view(), name='totp-status'),
+    path('api/totp/setup/', TOTPSetupView.as_view(), name='totp-setup'),
+    path('api/totp/confirm/', TOTPConfirmView.as_view(), name='totp-confirm'),
+    path(
+        'api/totp/recovery-codes/',
+        TOTPRecoveryCodesView.as_view(),
+        name='totp-recovery-codes',
+    ),
+    path('api/totp/disable/', TOTPDisableView.as_view(), name='totp-disable'),
     path('api/LogoutUser/', LogoutView.as_view(), name='logout'),
     path('api/register/', RegisterView.as_view(), name='register'),
     path('api/profile/', UserProfileView.as_view(), name='profile'),

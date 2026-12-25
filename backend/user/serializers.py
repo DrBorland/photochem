@@ -8,12 +8,17 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
+from . import otp, totp
 from .models import LANGUAGE_CHOICES
 from .verification import is_email_verified, needs_verification
 from photochem_backend.core.currencies import CURRENCY_CHOICES
 
 
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
+    # Заполняется в validate(), если пароль верный, но включён второй фактор:
+    # вместо токенов отдаётся вызов на ввод кода (см. /api/token/totp/).
+    otp_challenge = None
+
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
@@ -58,6 +63,12 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
         # после регистрации): пароль верный, но вход закрыт до подтверждения.
         if needs_verification(self.user):
             raise self._not_verified_error(self.user)
+
+        # Второй фактор: пароль верный, но вместо токенов отдаём вызов на
+        # ввод кода — токены выдаст POST /api/token/totp/ после проверки.
+        if totp.enabled_for(self.user):
+            self.otp_challenge = otp.make_challenge(self.user)
+            return {'otp_required': True, 'challenge': self.otp_challenge}
 
         data.update({
             'username': self.user.username,
@@ -234,3 +245,23 @@ class UserProfileSerializer(serializers.ModelSerializer):
             profile.save(update_fields=update_fields)
 
         return instance
+
+
+def login_token_payload(user):
+    """Ответ успешного входа: access, refresh и данные пользователя.
+
+    Тот же набор, что отдаёт ``/api/token/``, — нужен второму шагу входа
+    (код из аутентификатора, ``/api/token/totp/``), чтобы фронтенд не
+    различал, каким способом получены токены.
+    """
+    refresh = MyTokenObtainPairSerializer.get_token(user)
+    return {
+        'access': str(refresh.access_token),
+        'refresh': str(refresh),
+        'username': user.username,
+        'is_superuser': user.is_superuser,
+        'email': user.email,
+        'first_name': user.first_name,
+        'last_name': user.last_name,
+    }
+

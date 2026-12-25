@@ -19,6 +19,7 @@ import {
   BiShieldQuarter,
 } from "react-icons/bi";
 import NotificationSettings from "./NotificationSettings";
+import TotpSettings from "./TotpSettings";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useAuthConfig } from "../../hooks/useAuthConfig";
 import { RESEND_VERIFICATION_API } from "../../constants";
@@ -726,6 +727,12 @@ const Profile = () => {
               )}
             </div>
           </div>
+
+          {/* Двухфакторная защита (TOTP) */}
+          <TotpSettings
+            authTokens={authTokens}
+            totpEnabled={authConfig.totp_enabled}
+          />
 
           {/* Панель действий */}
           <div className="profile-actions card mb-4">
