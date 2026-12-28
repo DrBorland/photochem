@@ -10,11 +10,20 @@ import {
 
 const getToken = getStoredAuthTokens;
 
+// Отменённый запрос (AbortSignal от React Query: уход со страницы, очистка
+// кэша при выходе) — не сбой сети: ответа нет, но сервер и не отказывал.
+// Иначе такой запрос включал бы баннер «Сервер временно недоступен».
+const isCanceled = (error) =>
+  error?.code === "ERR_CANCELED" ||
+  error?.name === "CanceledError" ||
+  error?.name === "AbortError";
+
 const isNetworkError = (error) =>
-  error?.code === "ERR_NETWORK" ||
-  error?.code === "ECONNABORTED" ||
-  error?.message === "Network Error" ||
-  !error?.response;
+  !isCanceled(error) &&
+  (error?.code === "ERR_NETWORK" ||
+    error?.code === "ECONNABORTED" ||
+    error?.message === "Network Error" ||
+    !error?.response);
 
 const api = axios.create({
   baseURL: "/api",
@@ -67,6 +76,10 @@ api.interceptors.response.use(
     const originalRequest = error.config;
     const url = originalRequest?.url || "";
 
+    if (isCanceled(error)) {
+      return Promise.reject(error);
+    }
+
     if (isNetworkError(error)) {
       setServerAvailable(false);
       return Promise.reject(error);
@@ -92,6 +105,9 @@ api.interceptors.response.use(
         );
         return api(originalRequest);
       } catch (refreshError) {
+        if (isCanceled(refreshError)) {
+          return Promise.reject(refreshError);
+        }
         if (isNetworkError(refreshError)) {
           setServerAvailable(false);
           return Promise.reject(refreshError);

@@ -49,11 +49,18 @@ const AuthContext = createContext({
 
 const AUTH_CHECK_MAX_AGE_MS = 8 * 60 * 60 * 1000; // 8 часов (lifetime refresh)
 
+// Отменённый запрос (AbortSignal) — не сбой сети.
+const isCanceled = (error) =>
+  error?.code === "ERR_CANCELED" ||
+  error?.name === "CanceledError" ||
+  error?.name === "AbortError";
+
 const isNetworkError = (error) =>
-  error?.code === "ERR_NETWORK" ||
-  error?.code === "ECONNABORTED" ||
-  error?.message === "Network Error" ||
-  !error?.response;
+  !isCanceled(error) &&
+  (error?.code === "ERR_NETWORK" ||
+    error?.code === "ECONNABORTED" ||
+    error?.message === "Network Error" ||
+    !error?.response);
 
 const isAccessValid = (token, marginSec = 60) => {
   if (!token?.access) return false;
