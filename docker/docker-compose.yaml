@@ -48,12 +48,22 @@ x-app-build: &app-build
     https_proxy: ${https_proxy:-}
     no_proxy: ${no_proxy:-}
     APP_VERSION: ${APP_VERSION:-dev}
+    # Необязательные зеркала сборки (Nexus и т.п.): пусто — публичные
+    # источники (Docker Hub / npmjs / PyPI / Alpine CDN).
+    DOCKER_REGISTRY_PREFIX: ${DOCKER_REGISTRY_PREFIX:-}
+    NPM_REGISTRY: ${NPM_REGISTRY:-}
+    NPM_USER: ${NPM_USER:-}
+    NPM_PASSWORD: ${NPM_PASSWORD:-}
+    PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+    ALPINE_MIRROR: ${ALPINE_MIRROR:-}
+    ALPINE_MIRROR_KEY_NAME: ${ALPINE_MIRROR_KEY_NAME:-}
+    ALPINE_MIRROR_KEY: ${ALPINE_MIRROR_KEY:-}
 
 services:
 
   db:
     container_name: ${DB_HOST}
-    image: postgres:17-bookworm
+    image: ${DOCKER_REGISTRY_PREFIX:-}postgres:17-bookworm
     restart: always
     networks: [photochem_network]
     environment:
@@ -113,7 +123,7 @@ services:
     depends_on: [photochem, photochem-redis]
 
   photochem-redis:
-    image: redis:7-alpine
+    image: ${DOCKER_REGISTRY_PREFIX:-}redis:7-alpine
     container_name: photochem-redis
     restart: unless-stopped
     volumes:

@@ -15,6 +15,7 @@ from django.test import SimpleTestCase
 
 REPO_ROOT = Path(settings.BASE_DIR).parent
 COMPOSE = REPO_ROOT / 'docker' / 'docker-compose.yaml'
+DOCKERFILE = REPO_ROOT / 'docker' / 'Dockerfile'
 ENV_EXAMPLE = REPO_ROOT / 'docker' / '.env.example'
 
 # Переменные не из .env: DJANGO_SETTINGS_MODULE выставляет manage.py.
@@ -59,6 +60,24 @@ def compose_app_env_keys():
     return keys
 
 
+def compose_build_arg_keys():
+    """Ключи args якоря x-app-build — build-аргументы ``docker compose build``."""
+    text = COMPOSE.read_text(encoding='utf-8')
+    block = text.split('x-app-build: &app-build', 1)[1].split('services:', 1)[0]
+    keys = set()
+    for line in block.splitlines():
+        match = re.match(r'\s{4}([A-Za-z_][A-Za-z0-9_]*):', line)
+        if match:
+            keys.add(match.group(1))
+    return keys
+
+
+def dockerfile_arg_names():
+    """ARG, объявленные в docker/Dockerfile."""
+    text = DOCKERFILE.read_text(encoding='utf-8')
+    return set(re.findall(r'(?m)^\s*ARG\s+([A-Za-z_][A-Za-z0-9_]*)', text))
+
+
 def env_example_keys():
     """Переменные из docker/.env.example (включая закомментированные)."""
     text = ENV_EXAMPLE.read_text(encoding='utf-8')
@@ -88,4 +107,20 @@ class DockerEnvParityTests(SimpleTestCase):
             missing,
             set(),
             'Опишите переменные в docker/.env.example',
+        )
+
+    def test_compose_build_args_are_declared_in_dockerfile(self):
+        if not DOCKERFILE.exists():
+            self.skipTest('docker/Dockerfile недоступен (например, внутри образа)')
+        build_args = compose_build_arg_keys()
+        self.assertTrue(
+            build_args,
+            'Не найдены args в x-app-build (проверьте формат docker-compose.yaml)',
+        )
+        missing = build_args - dockerfile_arg_names()
+
+        self.assertEqual(
+            missing,
+            set(),
+            'Объявите ARG в docker/Dockerfile для build-аргументов x-app-build',
         )
