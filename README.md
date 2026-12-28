@@ -185,8 +185,11 @@ carry a “?” icon next to the heading that opens the matching article.
   `{"otp_required": true, "challenge": "..."}` (the challenge lives 5 minutes),
   and `POST /api/token/totp/` issues the tokens after checking the code or a
   recovery code. Lost phone: a recovery code, the “Reset TOTP” action in the
-  admin, or `python manage.py totp_reset <login>`. `TOTP_ENABLED=False` turns
-  the second factor off for the whole instance (secrets are kept).
+  admin, or `python manage.py totp_reset <login>`. The same code is requested
+  when signing in to the Django admin (`/admin/login/`) if TOTP is enabled for
+  that staff user; by default the protection is off and the admin sign-in
+  stays single-step. `TOTP_ENABLED=False` turns the second factor off for the
+  whole instance (secrets are kept).
 - Instance state (flags, SMTP, number of unconfirmed accounts, TOTP accounts):
   `python manage.py auth_status`.
 - Tokens are stored as SHA-256 hashes only, are one-time and expiring; the link

@@ -1575,3 +1575,185 @@ class TOTPCommandTests(TestCase):
         with self.assertRaises(CommandError):
             call_command('totp_reset', 'nobody', stdout=StringIO())
 
+
+
+class AdminTOTPLoginTests(TestCase):
+    """Вход в Django-админку: при включённом TOTP — два шага."""
+
+    def setUp(self):
+        cache.clear()
+        self.admin = User.objects.create_user(
+            username='root',
+            password='StrongPass!234',
+            email='root@example.com',
+            is_staff=True,
+            is_superuser=True,
+        )
+
+    def enable_totp(self, user=None):
+        user = user or self.admin
+        secret = otp.generate_secret()
+        UserTOTP.objects.update_or_create(
+            user=user,
+            defaults={
+                'secret': secret,
+                'confirmed_at': timezone.now(),
+                'last_used_step': None,
+            },
+        )
+        return secret
+
+    def current_code(self, secret):
+        return otp.code_for_step(secret, otp.current_step())
+
+    def post_password(self, username='root', password='StrongPass!234'):
+        return self.client.post(
+            '/admin/login/',
+            {'username': username, 'password': password},
+        )
+
+    def post_code(self, code):
+        return self.client.post(
+            '/admin/login/', {'totp_stage': '1', 'totp_code': code},
+        )
+
+    def logged_in(self):
+        return '_auth_user_id' in self.client.session
+
+    def test_admin_login_without_totp_is_single_step(self):
+        response = self.post_password()
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(self.logged_in())
+
+    def test_admin_login_asks_code_when_totp_enabled(self):
+        self.enable_totp()
+
+        response = self.post_password()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'totp_code')
+        self.assertFalse(self.logged_in())
+
+    def test_code_completes_admin_login(self):
+        secret = self.enable_totp()
+        self.post_password()
+
+        response = self.post_code(self.current_code(secret))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response['Location'], '/admin/')
+        self.assertTrue(self.logged_in())
+
+    def test_wrong_code_does_not_log_in(self):
+        self.enable_totp()
+        self.post_password()
+
+        response = self.post_code('000000')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Неверный код')
+        self.assertFalse(self.logged_in())
+
+    def test_recovery_code_works_once(self):
+        self.enable_totp()
+        codes = totp.regenerate_recovery_codes(self.admin)
+        self.post_password()
+
+        response = self.post_code(codes[0])
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(self.logged_in())
+
+        self.client.logout()
+        self.post_password()
+        again = self.post_code(codes[0])
+
+        self.assertEqual(again.status_code, 200)
+        self.assertFalse(self.logged_in())
+
+    def test_code_stage_without_password_is_rejected(self):
+        secret = self.enable_totp()
+
+        response = self.post_code(self.current_code(secret))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="password"')
+        self.assertFalse(self.logged_in())
+
+    def test_pending_code_expires(self):
+        secret = self.enable_totp()
+        self.post_password()
+        session = self.client.session
+        pending = session['admin_totp_pending']
+        pending['ts'] -= 3600
+        session['admin_totp_pending'] = pending
+        session.save()
+
+        response = self.post_code(self.current_code(secret))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="password"')
+        self.assertFalse(self.logged_in())
+
+    def test_wrong_code_attempts_are_limited(self):
+        secret = self.enable_totp()
+        self.post_password()
+
+        for _ in range(5):
+            self.assertEqual(self.post_code('000000').status_code, 200)
+        response = self.post_code(self.current_code(secret))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Слишком много попыток')
+        self.assertFalse(self.logged_in())
+
+    @override_settings(TOTP_ENABLED=False)
+    def test_disabled_instance_keeps_single_step_admin_login(self):
+        self.enable_totp()
+
+        response = self.post_password()
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(self.logged_in())
+
+    def test_non_staff_user_cannot_pass_admin_login(self):
+        User.objects.create_user(
+            username='bob', password='StrongPass!234',
+        )
+
+        response = self.post_password(username='bob')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(self.logged_in())
+
+    def test_next_is_respected_after_code(self):
+        secret = self.enable_totp()
+        self.client.post(
+            '/admin/login/?next=/admin/auth/user/',
+            {'username': 'root', 'password': 'StrongPass!234'},
+        )
+
+        response = self.post_code(self.current_code(secret))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response['Location'], '/admin/auth/user/')
+
+    def test_get_after_password_shows_code_form_again(self):
+        self.enable_totp()
+        self.post_password()
+
+        response = self.client.get('/admin/login/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'totp_code')
+
+    def test_back_link_returns_to_password_form(self):
+        self.enable_totp()
+        self.post_password()
+
+        response = self.client.get('/admin/login/?back=1')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="password"')
+        self.assertNotContains(response, 'totp_code')
+

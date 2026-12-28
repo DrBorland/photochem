@@ -1,0 +1,36 @@
+{% extends "registration/base.html" %}
+{% load i18n %}
+
+{% block content %}
+    <p class="login-box-msg">{% translate "Двухфакторная защита" %}</p>
+
+    {% if error %}
+        <div class="callout callout-danger">
+            <p>{{ error }}</p>
+        </div>
+    {% endif %}
+
+    <p class="text-center small text-muted">
+        {% translate "Вход в админку" %}: <strong>{{ username }}</strong><br>
+        {% translate "Введите код из приложения-аутентификатора." %}
+    </p>
+
+    <form action="{{ app_path }}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="totp_stage" value="1">
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        <div class="input-group mb-2">
+            <input type="text" name="totp_code" class="form-control"
+                   placeholder="{% translate "Код из приложения" %}"
+                   inputmode="numeric" autocomplete="one-time-code" autofocus required>
+            <span class="input-group-text">
+                <i class="fas fa-shield-alt"></i>
+            </span>
+        </div>
+        <p class="small text-muted">{% translate "Можно ввести один из резервных кодов." %}</p>
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary">{% translate "Подтвердить" %}</button>
+            <a class="btn btn-link btn-sm" href="{{ back_url }}">{% translate "← Назад ко входу по паролю" %}</a>
+        </div>
+    </form>
+{% endblock %}

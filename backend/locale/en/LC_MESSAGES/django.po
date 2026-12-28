@@ -942,3 +942,32 @@ msgstr "TOTP reset: %(count)s"
 msgid "Сбросить TOTP (вход снова только по паролю)"
 msgstr "Reset TOTP (sign-in by password only again)"
 
+
+#: user/admin_login.py, user/templates/admin/totp_login.html
+msgid "Вход в админку"
+msgstr "Admin sign-in"
+
+#: user/admin_login.py, user/templates/admin/totp_login.html
+msgid "Двухфакторная защита"
+msgstr "Two-factor authentication"
+
+#: user/templates/admin/totp_login.html
+msgid "Введите код из приложения-аутентификатора."
+msgstr "Enter the code from your authenticator app."
+
+#: user/templates/admin/totp_login.html
+msgid "Код из приложения"
+msgstr "Code from the app"
+
+#: user/templates/admin/totp_login.html
+msgid "Можно ввести один из резервных кодов."
+msgstr "You can enter one of the recovery codes."
+
+#: user/templates/admin/totp_login.html
+msgid "Подтвердить"
+msgstr "Verify"
+
+#: user/templates/admin/totp_login.html
+msgid "← Назад ко входу по паролю"
+msgstr "← Back to password sign-in"
+
