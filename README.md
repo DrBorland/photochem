@@ -4,6 +4,33 @@
 
 > A self-hosted web app for film photographers who develop their own film.
 
+## Contents
+
+- [About](#about)
+- [Features](#features)
+- [Internationalization (RU/EN)](#internationalization-ruen)
+- [Tech stack](#tech-stack)
+- [Docker deployment](#docker-deployment)
+  - [Layout](#layout)
+  - [Services](#services)
+  - [First run](#first-run)
+  - [Image build: proxy and mirrors](#image-build-proxy-and-mirrors)
+- [Updating](#updating)
+- [Backup and restore](#backup-and-restore)
+  - [backup.sh](#backupsh)
+  - [app_restore.sh](#app_restoresh)
+  - [Backup/restore variables](#backuprestore-variables)
+- [Environment variables](#environment-variables)
+- [Important notes](#important-notes)
+- [Scan catalog numbering](#scan-catalog-numbering)
+- [Local development](#local-development)
+  - [Backend](#backend)
+  - [Frontend](#frontend)
+- [Email notifications: how it works](#email-notifications-how-it-works)
+- [Rate limiting](#rate-limiting)
+- [API (main endpoints)](#api-main-endpoints)
+- [License](#license)
+
 ## About
 
 Photochem started as a personal tool to make analog photography less tedious.
@@ -333,6 +360,65 @@ from, and `deploy.sh` compares that tag with the current `git describe`.
 `up -d` always runs — it picks up changes in `docker/.env` and starts stopped
 containers.
 
+### Image build: proxy and mirrors
+
+Optional settings that only apply to `docker compose build`. Empty = public
+sources: Docker Hub, registry.npmjs.org, PyPI and the Alpine CDN. There is no
+proxy or mirror in the container runtime (deliberate: the image is built in a
+corporate network and deployed anywhere). CI builds (GitHub Actions) leave
+these variables unset.
+
+| Variable | Purpose |
+| --- | --- |
+| `http_proxy`, `https_proxy`, `no_proxy` | HTTP proxy for downloading base images and packages during the build |
+| `DOCKER_REGISTRY_PREFIX` | Base image registry prefix — a Docker Hub mirror (`…/library/`); private mirrors need `docker login` |
+| `NPM_REGISTRY`, `NPM_USER`, `NPM_PASSWORD` | npm mirror and read-only credentials; used only in the intermediate frontend build stage and never reach the final image |
+| `PIP_INDEX_URL` | PyPI mirror (credentials may be part of the URL) |
+| `ALPINE_MIRROR` | apk package mirror; URL up to the root of the Alpine repository |
+| `ALPINE_MIRROR_KEY_NAME`, `ALPINE_MIRROR_KEY` | Mirror public key: file name `key-<hash>.rsa.pub` and the PEM key in base64 |
+
+`ALPINE_MIRROR_KEY_NAME`/`ALPINE_MIRROR_KEY` are needed when the mirror signs
+metadata with its own key: Nexus requires an RSA signing key (PKCS#8 PEM) even
+for an Alpine proxy repository and re-signs `APKINDEX` with it. The public key
+is placed into the image at `/etc/apk/keys/` under the exact file name from the
+repository settings (in Nexus: `key-` + the last 8 hex chars of sha256 over the
+private key body); the private key stays in Nexus only and never goes into
+`.env` or the repo. Signatures of the `.apk` files themselves are still
+verified with the Alpine keys from the base image. The Alpine repository format
+requires Nexus Repository 3.93+, and apk must access the mirror anonymously.
+
+npm passwords and credentials in `PIP_INDEX_URL` are passed as build args: they
+never reach the final image, but are visible to the local build cache — use a
+read-only mirror user.
+
+To check that the apk mirror is actually used: `docker run --rm --entrypoint
+cat photochem /etc/apk/repositories` should list the mirror URLs; during
+`docker compose build --progress=plain` apk prints `fetch <URL>` lines.
+
+Example for `docker/.env` (detailed comments live in `docker/.env.example`):
+
+```dotenv
+http_proxy=http://proxy.example.com:8080
+https_proxy=http://proxy.example.com:8080
+no_proxy=localhost,127.0.0.1
+DOCKER_REGISTRY_PREFIX=registry.example.com/library/
+NPM_REGISTRY=https://nexus.example.com/repository/npm-proxy/
+NPM_USER=readonly
+NPM_PASSWORD=secret
+PIP_INDEX_URL=https://user:secret@nexus.example.com/repository/pypi-proxy/simple/
+ALPINE_MIRROR=https://nexus.example.com/repository/alpine-proxy
+ALPINE_MIRROR_KEY_NAME=key-a1b2c3d4.rsa.pub
+ALPINE_MIRROR_KEY=LS0tLS1CRUdJTiBQVUJMSUMgS0VZ...
+```
+
+If a value contains credentials or special characters (`$`, `#`), wrap it in
+single quotes: `VAR='...'`.
+
+`APP_VERSION` from `deploy.sh` is passed into the Docker build and ends up in
+the frontend footer as `VITE_APP_VERSION` and in the image label
+`org.opencontainers.image.version` — that is how the deploy script decides
+whether a rebuild is needed.
+
 ## Updating
 
 ```bash
@@ -507,12 +593,10 @@ PASSWORD_RESET_TIMEOUT_HOURS=2
 TOTP_ENABLED=True
 TOTP_ISSUER=Photochem
 
-# Proxy (empty = no proxy)
-http_proxy=
-https_proxy=
-no_proxy=
-
 ```
+
+Proxy and mirror settings for the image build (optional) are described in
+[Image build: proxy and mirrors](#image-build-proxy-and-mirrors).
 
 ## Important notes
 
@@ -535,15 +619,6 @@ via a non-standard domain or port.
 
 `SERVER_NAME` — the instance name in the startup email and in backup file names
 (handy to tell prod/test/home apart).
-
-`APP_VERSION` from `deploy.sh` is passed into the Docker build and ends up in
-the frontend footer as `VITE_APP_VERSION` and in the image label
-`org.opencontainers.image.version` — that is how the deploy script decides
-whether a rebuild is needed.
-
-`http_proxy`/`https_proxy`/`no_proxy` — build-time only. There is no proxy in
-the container runtime (deliberate: the image is built in a corporate network
-and deployed anywhere).
 
 ## Scan catalog numbering
 

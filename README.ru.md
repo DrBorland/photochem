@@ -2,6 +2,33 @@
 
 **Русский** | [English](README.md)
 
+## Содержание
+
+- [О проекте](#о-проекте)
+- [Возможности](#возможности)
+- [Языки интерфейса (RU/EN)](#языки-интерфейса-ruen)
+- [Стек технологий](#стек-технологий)
+- [Развёртывание через Docker](#развёртывание-через-docker)
+  - [Структура](#структура)
+  - [Сервисы](#сервисы)
+  - [Первый запуск](#первый-запуск)
+  - [Сборка образа: прокси и зеркала](#сборка-образа-прокси-и-зеркала)
+- [Обновление](#обновление)
+- [Резервное копирование и восстановление](#резервное-копирование-и-восстановление)
+  - [backup.sh](#backupsh)
+  - [app_restore.sh](#app_restoresh)
+  - [Переменные backup/restore](#переменные-backuprestore)
+- [Переменные окружения](#переменные-окружения)
+- [Важные моменты](#важные-моменты)
+- [Нумерация каталога сканов](#нумерация-каталога-сканов)
+- [Самостоятельная разработка](#самостоятельная-разработка)
+  - [Backend](#backend)
+  - [Frontend](#frontend)
+- [Уведомления (email): как это работает](#уведомления-email-как-это-работает)
+- [Лимиты частоты запросов (rate limiting)](#лимиты-частоты-запросов-rate-limiting)
+- [API (основные эндпоинты)](#api-основные-эндпоинты)
+- [Лицензия](#лицензия)
+
 ## О проекте
 
 Проект родился из идеи сделать для себя удобный инструмент, который облегчает
@@ -329,6 +356,65 @@ chmod +x deploy.sh
 при этом выполняется всегда — он подхватывает изменения в `docker/.env`
 и поднимает остановленные контейнеры.
 
+### Сборка образа: прокси и зеркала
+
+Необязательные настройки, которые действуют только при `docker compose build`.
+Пусто = публичные источники: Docker Hub, registry.npmjs.org, PyPI и Alpine CDN.
+В рантайме контейнера прокси и зеркал нет (это сделано специально: образ
+собирается в корпоративной сети, а разворачивается где угодно). При сборке
+в CI (GitHub Actions) эти переменные не задаются.
+
+| Переменная | Назначение |
+| --- | --- |
+| `http_proxy`, `https_proxy`, `no_proxy` | HTTP-прокси для скачивания базовых образов и пакетов при сборке |
+| `DOCKER_REGISTRY_PREFIX` | Префикс реестра базовых образов — зеркало Docker Hub (`…/library/`); для приватного зеркала нужен `docker login` |
+| `NPM_REGISTRY`, `NPM_USER`, `NPM_PASSWORD` | Зеркало npm и read-only креды; используются только в промежуточном stage сборки фронтенда и в итоговый образ не попадают |
+| `PIP_INDEX_URL` | Зеркало PyPI (креды можно указать в URL) |
+| `ALPINE_MIRROR` | Зеркало apk-пакетов; URL до корня alpine-репозитория |
+| `ALPINE_MIRROR_KEY_NAME`, `ALPINE_MIRROR_KEY` | Публичный ключ зеркала: имя файла `key-<hash>.rsa.pub` и PEM ключа в base64 |
+
+`ALPINE_MIRROR_KEY_NAME`/`ALPINE_MIRROR_KEY` нужны, если зеркало подписывает
+метаданные своим ключом: Nexus требует RSA signing key (PKCS#8 PEM) даже для
+proxy-репозитория Alpine и переподписывает им `APKINDEX`. Публичный ключ
+кладётся в образ в `/etc/apk/keys/` под точным именем файла из настроек
+репозитория (в Nexus — `key-` + последние 8 hex sha256 от тела приватного
+ключа); приватный ключ хранится только в Nexus, в `.env` и репозиторий он не
+попадает. Подписи самих `.apk` по-прежнему проверяются ключами Alpine из
+базового образа. Формат Alpine-репозитория есть в Nexus Repository 3.93+,
+а apk должен ходить на зеркало без авторизации.
+
+Пароли npm и креды в `PIP_INDEX_URL` передаются как build-аргументы: в
+итоговый образ они не попадают, но видны локальному build-кэшу — используйте
+read-only пользователя зеркала.
+
+Проверить, что зеркало apk реально используется: `docker run --rm --entrypoint
+cat photochem /etc/apk/repositories` — в строках должен быть URL зеркала; при
+сборке `docker compose build --progress=plain` apk печатает `fetch <URL>`.
+
+Пример для `docker/.env` (подробные комментарии — в `docker/.env.example`):
+
+```dotenv
+http_proxy=http://proxy.example.com:8080
+https_proxy=http://proxy.example.com:8080
+no_proxy=localhost,127.0.0.1
+DOCKER_REGISTRY_PREFIX=registry.example.com/library/
+NPM_REGISTRY=https://nexus.example.com/repository/npm-proxy/
+NPM_USER=readonly
+NPM_PASSWORD=secret
+PIP_INDEX_URL=https://user:secret@nexus.example.com/repository/pypi-proxy/simple/
+ALPINE_MIRROR=https://nexus.example.com/repository/alpine-proxy
+ALPINE_MIRROR_KEY_NAME=key-a1b2c3d4.rsa.pub
+ALPINE_MIRROR_KEY=LS0tLS1CRUdJTiBQVUJMSUMgS0VZ...
+```
+
+Если в значении есть креды или спецсимволы (`$`, `#`), берите его в одинарные
+кавычки: `VAR='...'`.
+
+`APP_VERSION` из `deploy.sh` передаётся в Docker build и попадает в футер
+фронтенда как `VITE_APP_VERSION`, а также в метку образа
+`org.opencontainers.image.version` — по ней deploy-скрипт понимает,
+нужна ли пересборка.
+
 ## Обновление
 
 ```bash
@@ -499,12 +585,10 @@ PASSWORD_RESET_TIMEOUT_HOURS=2
 TOTP_ENABLED=True
 TOTP_ISSUER=Photochem
 
-# Proxy (пусто = без прокси)
-http_proxy=
-https_proxy=
-no_proxy=
-
 ```
+
+Прокси и зеркала для сборки образа (необязательные) описаны в разделе
+[«Сборка образа: прокси и зеркала»](#сборка-образа-прокси-и-зеркала).
 
 ## Важные моменты
 
@@ -527,15 +611,6 @@ no_proxy=
 
 `SERVER_NAME` — имя инстанса в письме о запуске и в именах бэкапов
 (удобно различать prod/test/home).
-
-`APP_VERSION` из `deploy.sh` передаётся в Docker build и попадает в футер
-фронтенда как `VITE_APP_VERSION`, а также в метку образа
-`org.opencontainers.image.version` — по ней deploy-скрипт понимает,
-нужна ли пересборка.
-
-`http_proxy`/`https_proxy`/`no_proxy` — только для сборки образа.
-В рантайме контейнера прокси отсутствует (это сделано специально: образ
-собирается в корпоративной сети, а разворачивается где угодно).
 
 ## Нумерация каталога сканов
 
