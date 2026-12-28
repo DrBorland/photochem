@@ -776,7 +776,7 @@ const ScanCatalog = () => {
           </button>
           <Link to="/catalog/new" state={returnTo} className="btn btn-primary">
             <BiPlusCircle className="me-2" />
-            {t("scans.catalog.newRecord")}
+            {t("actions.add")}
           </Link>
         </div>
       </div>
@@ -807,7 +807,8 @@ const ScanCatalog = () => {
             {t("scans.catalog.importShort")}
           </button>
           <Link to="/catalog/new" state={returnTo} className="btn btn-primary btn-sm mobile-actions-primary">
-            {t("scans.catalog.newShort")}
+            <BiPlusCircle className="me-1" />
+            {t("actions.add")}
           </Link>
         </div>
       </div>

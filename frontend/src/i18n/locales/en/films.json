@@ -1,8 +1,6 @@
 {
   "films": {
     "title": "Films",
-    "newRecord": "New entry",
-    "newShort": "New",
     "exportXlsxTitle": "Export all films to XLSX",
     "exportExcel": "Export to Excel",
     "importXlsxTitle": "Import films from XLSX",
@@ -88,7 +86,7 @@
     "empty": {
       "notFound": "Nothing found. Try changing the search parameters.",
       "none": "No saved films.",
-      "addFirst": "Add the first one",
+      "addFirst": "Add the first film",
       "dashboardFiltered": "No films match the current filter.",
       "dashboardEmpty": "There are no films in stock yet."
     },

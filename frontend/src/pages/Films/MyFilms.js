@@ -713,7 +713,7 @@ const MyFilms = () => {
           </button>
           <Link to="/films/new" state={returnTo} className="btn btn-primary">
             <BiPlusCircle className="me-2" />
-            {t("films.newRecord")}
+            {t("actions.add")}
           </Link>
         </div>
       </div>
@@ -747,7 +747,8 @@ const MyFilms = () => {
             {t("films.importShort")}
           </button>
           <Link to="/films/new" state={returnTo} className="btn btn-primary btn-sm mobile-actions-primary">
-            {t("films.newShort")}
+            <BiPlusCircle className="me-1" />
+            {t("actions.add")}
           </Link>
         </div>
       </div>

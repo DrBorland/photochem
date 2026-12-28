@@ -1,8 +1,6 @@
 {
   "chemicals": {
     "title": "Chemistry",
-    "add": "Add a chemical",
-    "newShort": "New",
     "exportXlsxTitle": "Export all chemicals to XLSX",
     "importXlsxTitle": "Import chemicals from XLSX",
     "refreshing": "Refreshing the chemical list...",
@@ -83,7 +81,7 @@
     "empty": {
       "notFound": "No chemicals match the given filters",
       "none": "You have no chemicals yet.",
-      "addFirst": "Add the first one",
+      "addFirst": "Add the first chemical",
       "dashboardFiltered": "No chemicals match the current filter.",
       "dashboardEmpty": "There are no chemicals in stock yet."
     },

@@ -17,7 +17,7 @@ A recipe can have **one preset**. Without a preset the “To the timer” button
 
 ## Creating a recipe
 
-Open the section and click **“New recipe”**.
+Open the section and click **“Add”**.
 
 ![New recipe form](images/devchart-form-new.png)
 

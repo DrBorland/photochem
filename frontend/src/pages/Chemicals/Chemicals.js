@@ -857,7 +857,7 @@ const Chemicals = () => {
           </button>
           <Link to="/chemicals/new" state={returnTo} className="btn btn-primary">
             <BiPlusCircle className="me-2" />
-            {t("chemicals.add")}
+            {t("actions.add")}
           </Link>
         </div>
       </div>
@@ -891,7 +891,8 @@ const Chemicals = () => {
             {t("films.importShort")}
           </button>
           <Link to="/chemicals/new" state={returnTo} className="btn btn-primary btn-sm mobile-actions-primary">
-            {t("chemicals.newShort")}
+            <BiPlusCircle className="me-1" />
+            {t("actions.add")}
           </Link>
         </div>
       </div>

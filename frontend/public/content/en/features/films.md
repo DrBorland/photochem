@@ -20,7 +20,7 @@ Below the warnings — a table of all films (cards on mobile). The film name lea
 
 ## Adding a film
 
-Click **“New entry”** (or “New” on mobile).
+Click **“Add”** in the section header.
 
 ![Film form](images/films-form.png)
 

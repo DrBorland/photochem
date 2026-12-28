@@ -40,7 +40,7 @@ Below — **warnings**:
 
 ## Adding a chemical
 
-Click **“Add a chemical”**.
+Click **“Add”** in the section header.
 
 ![Chemical form](images/chemicals-form.png)
 

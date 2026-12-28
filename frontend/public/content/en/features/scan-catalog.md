@@ -19,7 +19,7 @@ After that, point your phone at the QR code on the sleeve and land right in the 
 
 ## Adding an entry
 
-Click **“New entry”**.
+Click **“Add”**.
 
 ![Scan form](images/scans-form.png)
 

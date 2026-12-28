@@ -1,15 +1,13 @@
 {
   "recipes": {
     "title": "My recipes",
-    "new": "New recipe",
-    "newShort": "New",
     "importFromExcel": "Import from Excel",
     "import": "Import",
     "exportXlsxTitle": "Export all recipes to XLSX",
     "refreshing": "Refreshing recipes...",
     "emptyTitle": "You have no recipes yet",
     "emptyText": "A recipe is a combination of film and developer with times and, optionally, development timer settings.",
-    "createFirst": "Create the first recipe",
+    "createFirst": "Add the first recipe",
     "unavailableTitle": "Recipes are unavailable right now",
     "unavailableMessage": "Could not fetch the recipe list. The data is not lost — try refreshing a bit later.",
     "filters": {

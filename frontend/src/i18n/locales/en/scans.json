@@ -3,8 +3,6 @@
     "catalog": {
       "title": "Scan catalog",
       "number": "#",
-      "newRecord": "New entry",
-      "newShort": "New",
       "exportXlsxTitle": "Export the whole catalog (numbered entries) to XLSX. Drafts are not exported; filters do not apply",
       "importXlsxTitle": "Import the catalog from XLSX (numbered entries; drafts are untouched)",
       "importExcel": "Import from Excel",
@@ -83,7 +81,7 @@
       "empty": {
         "notFound": "Nothing found. Try changing the search parameters.",
         "nonePrefix": "There are no entries in the catalog yet.",
-        "createFirst": "Create the first entry"
+        "createFirst": "Add the first entry"
       },
       "confirmDelete": {
         "title": "Confirm deletion",

@@ -639,7 +639,7 @@ const DevChart = () => {
           </button>
           <Link to="/recipes/new" state={returnTo} className="btn btn-primary">
             <BiPlusCircle className="me-2" />
-            {t("recipes.new")}
+            {t("actions.add")}
           </Link>
         </div>
       </div>
@@ -675,7 +675,7 @@ const DevChart = () => {
           </button>
           <Link to="/recipes/new" state={returnTo} className="btn btn-primary btn-sm mobile-actions-primary">
             <BiPlusCircle className="me-1" />
-            {t("recipes.newShort")}
+            {t("actions.add")}
           </Link>
         </div>
       </div>
