@@ -20,6 +20,10 @@ export const PASSWORD_RESET_CONFIRM_API = "/password-reset/confirm/";
 // Двухфакторная защита (TOTP): код из аутентификатора.
 // Второй шаг входа — после /token/ с ответом otp_required.
 export const TOTP_LOGIN_API = "/token/totp/";
+// Единая сессия браузера с /admin/: токены по активной Django-сессии
+// (вход в админку → приложение входит без пароля) и сверка личности.
+export const AUTH_SESSION_API = "/token/session/";
+export const AUTH_SESSION_STATE_API = "/session-state/";
 // Настройки в профиле.
 export const TOTP_API = "/totp/";
 export const TOTP_SETUP_API = "/totp/setup/";

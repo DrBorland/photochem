@@ -7,7 +7,6 @@ import {
   AUTH_TOKEN_STORAGE_KEY,
   getStoredAuthTokens,
 } from "../utils/authStorage";
-import { clearPendingLanguage } from "../utils/languageSync";
 
 const getToken = getStoredAuthTokens;
 
@@ -32,6 +31,17 @@ const notifyThrottled = () => {
   if (now - lastThrottleNotice < 5000) return;
   lastThrottleNotice = now;
   toast.warning(i18n.t("errors.tooManyRequests"), { toastId: "api-throttled" });
+};
+
+// 401 после обновления токена: сессия браузера (общая с админкой) могла
+// завершиться или сменить пользователя. Пик параллельных запросов не должен
+// порождать лавину пересинхронизаций — шлём событие не чаще раза в 1.5 с.
+let lastUnauthorizedNotice = 0;
+const notifyUnauthorized = () => {
+  const now = Date.now();
+  if (now - lastUnauthorizedNotice < 1500) return;
+  lastUnauthorizedNotice = now;
+  window.dispatchEvent(new Event("photochem:unauthorized"));
 };
 
 api.interceptors.request.use(
@@ -86,17 +96,18 @@ api.interceptors.response.use(
           setServerAvailable(false);
           return Promise.reject(refreshError);
         }
-        console.log("Сессия истекла. Перенаправление на страницу входа...");
-        localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
-        localStorage.removeItem("username");
-        localStorage.removeItem("isSuperuser");
-        // Не переносим несохранённый язык на следующего пользователя.
-        clearPendingLanguage();
-        if (!window.location.pathname.includes("/login")) {
-          window.location.href = "/login?session_expired=true";
-        }
+        // Сессия браузера (общая с админкой) завершена или в ней другой
+        // пользователь: AuthContext пересинхронизируется по ней — либо
+        // войдёт под её пользователем, либо выйдет локально.
+        notifyUnauthorized();
         return Promise.reject(refreshError);
       }
+    }
+
+    if (error.response?.status === 401) {
+      // Повторный 401 после обновления токена — тоже повод
+      // пересинхронизироваться с сессией браузера.
+      notifyUnauthorized();
     }
 
     if (error.response?.status === 429) {

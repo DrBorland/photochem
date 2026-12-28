@@ -189,6 +189,19 @@
   staff-пользователя; по умолчанию защита выключена, и вход в админку
   одношаговый. `TOTP_ENABLED=False` выключает второй фактор на инстансе
   целиком (секреты сохраняются).
+- **Единая сессия браузера с админкой (SSO).** Вход в приложение открывает
+  и Django-сессию: staff-пользователь попадает в `/admin/` без повторного
+  пароля, а вход в админку под другим пользователем или выход из неё
+  завершает доступ приложения (`401`, фронтенд пересинхронизируется по
+  сессии). Обратно: после входа в `/admin/` приложение получает токены без
+  пароля — `POST /api/token/session/` по активной сессии;
+  `GET /api/session-state/` — дешёвая сверка личности при возврате на
+  вкладку. `POST /api/LogoutUser/` закрывает и сессию админки. JWT
+  принимается только при активной сессии того же пользователя, поэтому
+  после обновления нужно один раз войти заново, а сторонним скриптам,
+  работающим одним JWT без cookie браузера, API больше не подойдёт.
+  За HTTPS-прокси включите `DJANGO_SESSION_COOKIE_SECURE=True` и
+  `DJANGO_CSRF_COOKIE_SECURE=True`.
 - Состояние режима (флаги, SMTP, число неподтверждённых, аккаунты с TOTP):
   `python manage.py auth_status`.
 - Токены в базе — только в виде SHA-256-хеша, одноразовые, с ограниченным
@@ -847,7 +860,10 @@ PostgreSQL + Redis) считает лимиты за реальных польз
 
 | Метод | Endpoint | Назначение |
 | --- | --- | --- |
-| POST | `/api/token/` | Получить JWT (access в JSON, refresh — в HttpOnly-cookie) |
+| POST | `/api/token/` | Получить JWT (access в JSON, refresh — в HttpOnly-cookie); открывает сессию браузера для `/admin/` |
+| POST | `/api/token/totp/` | Второй шаг входа: код из аутентификатора (или резервный код) |
+| POST | `/api/token/session/` | Получить JWT по активной Django-сессии (сквозной вход из `/admin/`) |
+| GET | `/api/session-state/` | Кто сейчас в Django-сессии браузера (сверка при возврате на вкладку) |
 | POST | `/api/token/refresh/` | Обновить access по cookie |
 | POST | `/api/register/` | Регистрация (при включённом подтверждении — `201 {"detail": "check_email"}`) |
 | GET | `/api/auth-config/` | Режим входа: открыта ли регистрация, нужен ли email |
@@ -855,7 +871,7 @@ PostgreSQL + Redis) считает лимиты за реальных польз
 | POST | `/api/resend-verification/` | Повторное письмо о подтверждении |
 | POST | `/api/password-reset/` | Запросить ссылку сброса пароля |
 | POST | `/api/password-reset/confirm/` | Задать новый пароль по ссылке |
-| POST | `/api/LogoutUser/` | Выход (чистит cookie и outstanding-токены) |
+| POST | `/api/LogoutUser/` | Выход (чистит cookie, outstanding-токены и сессию админки) |
 | GET/PUT | `/api/profile/` | Профиль пользователя |
 | GET/PUT | `/api/notification-settings/` | Настройки уведомлений |
 | POST | `/api/notification-settings/test-email/` | Тестовое письмо |

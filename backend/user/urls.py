@@ -11,6 +11,8 @@ from .views import (
     ResendVerificationView,
     PasswordResetRequestView,
     PasswordResetConfirmView,
+    SessionTokenView,
+    SessionStateView,
     TOTPLoginView,
     TOTPStatusView,
     TOTPSetupView,
@@ -23,6 +25,10 @@ urlpatterns = [
     path('api/token/', MyTokenObtainPairView.as_view(), name='token_obtain_pair'),
     # Второй шаг входа: код из аутентификатора (после /api/token/ с TOTP).
     path('api/token/totp/', TOTPLoginView.as_view(), name='token_obtain_totp'),
+    # Сквозной вход из админки: токены по активной Django-сессии браузера.
+    path('api/token/session/', SessionTokenView.as_view(), name='token_obtain_session'),
+    # Кто сейчас в сессии браузера (сверка при возврате на вкладку).
+    path('api/session-state/', SessionStateView.as_view(), name='session_state'),
     path('api/token/refresh/', CustomTokenRefreshView.as_view(), name='token_refresh'),
     # Двухфакторная защита в профиле.
     path('api/totp/', TOTPStatusView.as_view(), name='totp-status'),

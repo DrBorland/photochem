@@ -343,6 +343,8 @@ class ProfileLanguageTests(APITestCase):
         self.user.profile.save(update_fields=['language'])
 
         access = RefreshToken.for_user(self.user).access_token
+        # JWT принимается только при активной сессии того же пользователя.
+        self.client.force_login(self.user)
         self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {access}')
 
         response = self.client.put(
@@ -1756,4 +1758,170 @@ class AdminTOTPLoginTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'name="password"')
         self.assertNotContains(response, 'totp_code')
+
+
+
+class BrowserSessionTests(APITestCase):
+    """Единая сессия браузера: приложение ↔ /admin/ (SSO)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff = User.objects.create_user(
+            username='boss',
+            password='StrongPass!234',
+            email='boss@example.com',
+            is_staff=True,
+            is_superuser=True,
+        )
+        cls.user = User.objects.create_user(
+            username='alice',
+            password='StrongPass!234',
+            email='alice@example.com',
+        )
+
+    def setUp(self):
+        cache.clear()
+
+    def login(self, username='alice'):
+        return self.client.post(
+            '/api/token/',
+            {'username': username, 'password': 'StrongPass!234'},
+            format='json',
+        )
+
+    def test_login_opens_browser_session(self):
+        response = self.login()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            int(self.client.session['_auth_user_id']), self.user.pk
+        )
+
+    def test_app_login_lets_staff_into_admin(self):
+        self.assertEqual(self.login('boss').status_code, 200)
+
+        response = self.client.get('/admin/')
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_jwt_requires_matching_browser_session(self):
+        response = self.login()
+        headers = {
+            'HTTP_AUTHORIZATION': f"Bearer {response.data['access']}"
+        }
+        self.assertEqual(
+            self.client.get('/api/profile/', **headers).status_code, 200
+        )
+
+        # Сессия завершена (выход в админке, истекла) — JWT не принимается.
+        self.client.logout()
+        self.assertEqual(
+            self.client.get('/api/profile/', **headers).status_code, 401
+        )
+
+    def test_jwt_rejected_when_session_is_another_user(self):
+        response = self.login()
+        headers = {
+            'HTTP_AUTHORIZATION': f"Bearer {response.data['access']}"
+        }
+
+        # В браузере вошёл другой пользователь (например, через админку).
+        self.client.force_login(self.staff)
+
+        self.assertEqual(
+            self.client.get('/api/profile/', **headers).status_code, 401
+        )
+
+    def test_session_endpoint_issues_tokens_for_active_session(self):
+        self.client.force_login(self.staff)
+
+        response = self.client.post('/api/token/session/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['username'], 'boss')
+        self.assertIn('refresh_token', response.cookies)
+        # Полученный JWT работает, пока сессия жива.
+        self.assertEqual(
+            self.client.get(
+                '/api/profile/',
+                HTTP_AUTHORIZATION=f"Bearer {response.data['access']}",
+            ).status_code,
+            200,
+        )
+
+    def test_session_endpoint_without_session_returns_401(self):
+        response = self.client.post('/api/token/session/')
+
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.data['code'], 'no_session')
+
+    def test_session_state_endpoint(self):
+        response = self.client.get('/api/session-state/')
+        self.assertFalse(response.data['authenticated'])
+
+        self.client.force_login(self.user)
+        response = self.client.get('/api/session-state/')
+
+        self.assertTrue(response.data['authenticated'])
+        self.assertEqual(response.data['username'], 'alice')
+
+    def test_logout_closes_admin_session(self):
+        self.client.force_login(self.staff)
+
+        self.client.post('/api/LogoutUser/')
+
+        self.assertNotIn('_auth_user_id', self.client.session)
+        self.assertEqual(self.client.get('/admin/').status_code, 302)
+
+    def test_admin_login_gives_tokens_via_session_endpoint(self):
+        response = self.client.post(
+            '/admin/login/',
+            {'username': 'boss', 'password': 'StrongPass!234'},
+        )
+        self.assertEqual(response.status_code, 302)
+
+        response = self.client.post('/api/token/session/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['username'], 'boss')
+
+    def test_totp_login_opens_session_only_after_code(self):
+        secret = otp.generate_secret()
+        UserTOTP.objects.create(
+            user=self.staff, secret=secret, confirmed_at=timezone.now(),
+        )
+
+        first = self.client.post(
+            '/api/token/',
+            {'username': 'boss', 'password': 'StrongPass!234'},
+            format='json',
+        )
+        self.assertTrue(first.data['otp_required'])
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+        second = self.client.post(
+            '/api/token/totp/',
+            {
+                'challenge': first.data['challenge'],
+                'code': otp.code_for_step(secret, otp.current_step()),
+            },
+            format='json',
+        )
+
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(
+            int(self.client.session['_auth_user_id']), self.staff.pk
+        )
+
+    @override_settings(EMAIL_VERIFICATION_REQUIRED=True)
+    def test_session_login_blocked_for_unverified_email(self):
+        UserProfile.objects.filter(user=self.user).update(
+            email_verified_at=None
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.post('/api/token/session/')
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.data['code'], 'email_not_verified')
 

@@ -397,6 +397,13 @@ CACHE_TTL = 60 * 15  # 15 минут по умолчанию
 SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
 SESSION_CACHE_ALIAS = 'default'
 
+# Общая сессия браузера для приложения и /admin/ (см. core/authentication.py).
+# Cookie сессии и CSRF: за HTTPS-прокси включите True в .env
+# (DJANGO_SESSION_COOKIE_SECURE / DJANGO_CSRF_COOKIE_SECURE), по умолчанию
+# False — работает и по http на локальном/тестовом контуре.
+SESSION_COOKIE_SECURE = env_bool('DJANGO_SESSION_COOKIE_SECURE', False)
+CSRF_COOKIE_SECURE = env_bool('DJANGO_CSRF_COOKIE_SECURE', False)
+
 # Internationalization
 # https://docs.djangoproject.com/en/5.1/topics/i18n/
 

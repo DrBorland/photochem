@@ -1,6 +1,6 @@
 // frontend\src\contexts\AuthContext.test.js
 import { useContext } from "react";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -8,8 +8,12 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 vi.mock("../api/api", () => ({
   default: { get: vi.fn(), post: vi.fn() },
 }));
+vi.mock("axios", () => ({
+  default: { post: vi.fn() },
+}));
 
 import api from "../api/api";
+import axios from "axios";
 import AuthContext, { AuthProvider } from "./AuthContext";
 import { AUTH_TOKEN_STORAGE_KEY } from "../utils/authStorage";
 import i18n from "../i18n";
@@ -111,3 +115,88 @@ describe("AuthProvider — имя пользователя", () => {
     expect(screen.queryByText("Одмэн Препрода")).toBeNull();
   });
 });
+
+
+describe("AuthProvider — единая сессия браузера (SSO с админкой)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.clearAllMocks();
+    localStorage.setItem("auth_last_check", String(Date.now()));
+  });
+
+  const sessionPayload = (username) => ({
+    data: {
+      access: makeToken({
+        username,
+        first_name: "",
+        last_name: "",
+        is_superuser: false,
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      }),
+      username,
+      email: `${username}@example.com`,
+      first_name: "",
+      last_name: "",
+      is_superuser: false,
+    },
+  });
+
+  test("без токенов входит по активной сессии (вход через админку)", async () => {
+    // Refresh-токена нет, вход был через /admin/ — сессия браузера активна.
+    axios.post.mockRejectedValue({ response: { status: 401 } });
+    api.post.mockResolvedValue(sessionPayload("boss"));
+    api.get.mockResolvedValue({
+      data: profilePayload({ username: "boss", first_name: "", last_name: "" }),
+    });
+
+    renderProvider();
+
+    expect(await screen.findByText("boss")).toBeInTheDocument();
+    expect(api.post).toHaveBeenCalledWith(
+      "/token/session/",
+      {},
+      expect.anything()
+    );
+    expect(localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)).toContain("access");
+  });
+
+  test("сессии нет — остаётся без входа и без токенов", async () => {
+    axios.post.mockRejectedValue({ response: { status: 401 } });
+    api.post.mockRejectedValue({
+      response: { status: 401, data: { code: "no_session" } },
+    });
+
+    renderProvider();
+
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith(
+        "/token/session/",
+        {},
+        expect.anything()
+      )
+    );
+    expect(localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)).toBeNull();
+  });
+
+  test("событие photochem:unauthorized запускает пересинхронизацию", async () => {
+    storeStaleToken("Одмэн", "Препрода");
+    api.get.mockResolvedValue({ data: profilePayload() });
+    api.post.mockResolvedValue(sessionPayload("boss"));
+
+    renderProvider();
+    expect(await screen.findByText("Иван Петров")).toBeInTheDocument();
+
+    act(() => {
+      window.dispatchEvent(new Event("photochem:unauthorized"));
+    });
+
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith(
+        "/token/session/",
+        {},
+        expect.anything()
+      )
+    );
+  });
+});
+

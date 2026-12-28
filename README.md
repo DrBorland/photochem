@@ -190,6 +190,19 @@ carry a “?” icon next to the heading that opens the matching article.
   that staff user; by default the protection is off and the admin sign-in
   stays single-step. `TOTP_ENABLED=False` turns the second factor off for the
   whole instance (secrets are kept).
+- **One browser session shared with the admin (SSO).** Signing in to the app
+  also opens the Django session: a staff user reaches `/admin/` without typing
+  the password again, while signing in to the admin as another user or signing
+  out of it immediately ends app access (`401`, the frontend re-syncs with the
+  session). The other way round: after signing in to `/admin/` the app gets
+  its tokens without a password via `POST /api/token/session/` (active
+  session); `GET /api/session-state/` is a cheap identity check used when a
+  tab regains focus. `POST /api/LogoutUser/` closes the admin session too.
+  A JWT is accepted only while a session of the same user is active — so after
+  upgrading you have to sign in once more, and third-party scripts that send a
+  bare JWT without browser cookies will no longer be accepted. Behind an HTTPS
+  proxy set `DJANGO_SESSION_COOKIE_SECURE=True` and
+  `DJANGO_CSRF_COOKIE_SECURE=True`.
 - Instance state (flags, SMTP, number of unconfirmed accounts, TOTP accounts):
   `python manage.py auth_status`.
 - Tokens are stored as SHA-256 hashes only, are one-time and expiring; the link
@@ -838,7 +851,10 @@ whenever `test` is among the arguments, leaving the production Redis untouched.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| POST | `/api/token/` | Get a JWT (access in JSON, refresh in an HttpOnly cookie) |
+| POST | `/api/token/` | Get a JWT (access in JSON, refresh in an HttpOnly cookie); opens the browser session for `/admin/` |
+| POST | `/api/token/totp/` | Second sign-in step: the authenticator code (or a recovery code) |
+| POST | `/api/token/session/` | Get a JWT from the active Django session (single sign-on from `/admin/`) |
+| GET | `/api/session-state/` | Who is in the browser's Django session right now (checked when returning to a tab) |
 | POST | `/api/token/refresh/` | Refresh the access token from the cookie |
 | POST | `/api/register/` | Registration (with confirmation on — `201 {"detail": "check_email"}`) |
 | GET | `/api/auth-config/` | Login mode: whether registration is open and email is required |
@@ -846,7 +862,7 @@ whenever `test` is among the arguments, leaving the production Redis untouched.
 | POST | `/api/resend-verification/` | Send the confirmation email again |
 | POST | `/api/password-reset/` | Request a password reset link |
 | POST | `/api/password-reset/confirm/` | Set a new password from the link |
-| POST | `/api/LogoutUser/` | Sign out (clears the cookie and outstanding tokens) |
+| POST | `/api/LogoutUser/` | Sign out (clears the cookie, outstanding tokens and the admin session) |
 | GET/PUT | `/api/profile/` | User profile |
 | GET/PUT | `/api/notification-settings/` | Notification settings |
 | POST | `/api/notification-settings/test-email/` | Test email |

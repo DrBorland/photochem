@@ -971,3 +971,16 @@ msgstr "Verify"
 msgid "← Назад ко входу по паролю"
 msgstr "← Back to password sign-in"
 
+
+#: photochem_backend/core/authentication.py
+msgid "Сессия входа завершена — войдите заново."
+msgstr "The sign-in session is over — please sign in again."
+
+#: photochem_backend/core/authentication.py
+msgid "Выполнен вход под другой учётной записью — войдите заново."
+msgstr "Another account signed in — please sign in again."
+
+#: user/views.py
+msgid "Сессия не найдена — войдите заново."
+msgstr "No session found — please sign in again."
+

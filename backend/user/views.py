@@ -1,12 +1,16 @@
 # backend/user/views.py
 from django.conf import settings
+from django.contrib.auth import (
+    get_user as get_session_user,
+    login as django_login,
+    logout as django_logout,
+)
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import HttpResponse
 from django.utils.translation import gettext as _
 from rest_framework import status
-from rest_framework.decorators import permission_classes
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -52,6 +56,31 @@ def _set_refresh_cookie(response, refresh):
     return response
 
 
+def _start_browser_session(request, user):
+    """Открывает Django-сессию браузера, общую с /admin/.
+
+    Вход в приложение (пароль, а для staff — ещё и код TOTP) сразу даёт
+    сессию: админка не попросит логин повторно, а выход из неё завершит и
+    доступ приложения (см. core/authentication.py).
+    """
+    django_login(request._request, user)
+
+
+def _login_success_response(user):
+    """Ответ успешного входа: access + данные пользователя, refresh — в cookie."""
+    payload = login_token_payload(user)
+    response = Response({
+        'access': payload['access'],
+        'username': payload['username'],
+        'is_superuser': payload['is_superuser'],
+        'email': payload['email'],
+        'first_name': payload['first_name'],
+        'last_name': payload['last_name'],
+    })
+    _set_refresh_cookie(response, payload['refresh'])
+    return response
+
+
 class MyTokenObtainPairView(TokenObtainPairView):
     serializer_class = MyTokenObtainPairSerializer
     # Защита от подбора пароля: 5 попыток в минуту с одного IP.
@@ -76,6 +105,10 @@ class MyTokenObtainPairView(TokenObtainPairView):
                     'otp_required': True,
                     'challenge': serializer.otp_challenge,
                 })
+
+            # Сессия браузера открывается только после полного входа
+            # (пароль, а для staff с TOTP — ещё и код).
+            _start_browser_session(request, serializer.user)
 
             response = Response({
                 'access': serializer.validated_data['access']
@@ -201,35 +234,104 @@ class TOTPLoginView(APIView):
             )
 
         rate_limits.reset('totp', str(user.pk))
-        payload = login_token_payload(user)
-        response = Response({
-            'access': payload['access'],
-            'username': payload['username'],
-            'is_superuser': payload['is_superuser'],
-            'email': payload['email'],
-            'first_name': payload['first_name'],
-            'last_name': payload['last_name'],
-        })
-        _set_refresh_cookie(response, payload['refresh'])
+        _start_browser_session(request, user)
+        response = _login_success_response(user)
         logger.info(
             f"Authentication succeeded via TOTP ({method}) | {user_info}"
         )
         return response
 
 
-@permission_classes([AllowAny])
-class LogoutView(APIView):
+class SessionTokenView(APIView):
+    """POST /api/token/session/ — токены по активной Django-сессии.
+
+    Сквозной вход из админки: если пользователь уже вошёл в /admin/ (или в
+    приложение — сессия общая), фронтенд получает пару токенов без пароля.
+    Сессии нет (вышли в админке, истекла) — 401, обычный экран входа.
+    """
+
+    # Аутентификация по cookie сессии, а не по JWT: DRF-аутентификаторы
+    # отключены (просроченный Authorization-заголовок не должен мешать).
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    # Дешёвое чтение сессии; лимит anon считался бы по IP на каждое
+    # обновление вкладки — здесь он только мешал бы.
+    throttle_classes = []
+
     def post(self, request):
-        user_info = f"user={request.user.username}" if request.user.is_authenticated else "user=anonymous"
+        user = get_session_user(request._request)
+        if not user.is_authenticated or not user.is_active:
+            logger.info("Session login rejected: no active session")
+            return Response(
+                {
+                    'code': 'no_session',
+                    'detail': _('Сессия не найдена — войдите заново.'),
+                },
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        if needs_verification(user):
+            raise PermissionDenied({
+                'code': 'email_not_verified',
+                'detail': _(
+                    'Подтвердите email: ссылка отправлена на адрес из профиля.'
+                ),
+                'email': user.email,
+            })
+        response = _login_success_response(user)
+        response['Cache-Control'] = 'no-store'
+        logger.info(
+            f"Authentication via browser session | user={user.username}"
+        )
+        return response
+
+
+class SessionStateView(APIView):
+    """GET /api/session-state/ — кто сейчас в Django-сессии браузера.
+
+    Дешёвая сверка без токенов: фронтенд вызывает её при возврате на
+    вкладку и сравнивает личность с текущим пользователем приложения.
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = []
+
+    def get(self, request):
+        user = get_session_user(request._request)
+        response = Response({
+            'authenticated': user.is_authenticated,
+            'username': user.get_username() if user.is_authenticated else None,
+        })
+        response['Cache-Control'] = 'no-store'
+        return response
+
+
+class LogoutView(APIView):
+    """POST /api/LogoutUser/ — выход: закрывает и сессию админки.
+
+    Аутентификация не требуется: даже с истёкшим JWT клиент должен уметь
+    завершить сессию, иначе админка осталась бы открытой.
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        user = get_session_user(request._request)
+        user_info = (
+            f"user={user.username}" if user.is_authenticated else "user=anonymous"
+        )
         logger.info(f"Logout request | {user_info}")
 
         response = HttpResponse("Logged out successfully")
         response.delete_cookie('refresh_token')
 
-        if request.user.is_authenticated:
-            deleted_count = OutstandingToken.objects.filter(user=request.user).delete()[0]
+        if user.is_authenticated:
+            deleted_count = OutstandingToken.objects.filter(user=user).delete()[0]
             logger.debug(f"Deleted {deleted_count} tokens for user | {user_info}")
 
+        # Сессия браузера — общая с /admin/: выходим и из админки.
+        django_logout(request._request)
         logger.debug(f"Logout succeeded | {user_info}")
         return response
 

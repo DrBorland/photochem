@@ -22,7 +22,11 @@ import {
 } from "../utils/currency";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PROFILE_QUERY_KEY } from "../queryClient";
-import { TOTP_LOGIN_API } from "../constants";
+import {
+  AUTH_SESSION_API,
+  AUTH_SESSION_STATE_API,
+  TOTP_LOGIN_API,
+} from "../constants";
 
 const AuthContext = createContext({
   isAuthenticated: false,
@@ -135,6 +139,29 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
+  // Локальный выход: состояние контекста и localStorage, без запросов.
+  const clearLocalAuth = useCallback(
+    ({ keepPendingLanguage = false } = {}) => {
+      localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+      localStorage.removeItem("username");
+      localStorage.removeItem("email");
+      localStorage.removeItem("first_name");
+      localStorage.removeItem("last_name");
+      localStorage.removeItem("isSuperuser");
+      localStorage.removeItem("auth_last_check");
+      if (!keepPendingLanguage) clearPendingLanguage();
+      setAuthTokens(null);
+      setAuth(false);
+      setUsername(null);
+      setEmail("");
+      setFirstName(null);
+      setLastName(null);
+      setIsSuperuser(false);
+      setCurrency(DEFAULT_CURRENCY);
+    },
+    [setCurrency]
+  );
+
   const logoutUser = async () => {
     try {
       await api.post(`/LogoutUser/`, {}, { withCredentials: true });
@@ -155,9 +182,10 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Общий финал успешного входа: не важно, пароль это был или второй фактор.
+  // Общий финал успешного входа: не важно, пароль это был, второй фактор
+  // или вход по общей сессии браузера.
   const applyLoginSuccess = useCallback(
-    (data) => {
+    (data, { redirect = true } = {}) => {
       setAuthTokens(data);
       const decoded = jwtDecode(data.access);
       applyDecodedUser(decoded, updateUserData);
@@ -165,10 +193,42 @@ export const AuthProvider = ({ children }) => {
       setAuth(true);
       localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, JSON.stringify(data));
       localStorage.setItem("auth_last_check", String(Date.now()));
-      navigate("/", { replace: true });
+      if (redirect) navigate("/", { replace: true });
     },
     [navigate, updateUserData]
   );
+
+  // Приводит приложение к текущей Django-сессии браузера (она общая с
+  // /admin/): сессия есть — входим под её пользователем (JWT без пароля),
+  // сессии нет — локальный выход. Возвращает имя пользователя сессии или null.
+  const syncWithSession = useCallback(async () => {
+    try {
+      const response = await api.post(
+        AUTH_SESSION_API,
+        {},
+        { withCredentials: true }
+      );
+      const data = response.data;
+      const previousUsername = localStorage.getItem("username");
+      applyLoginSuccess(data, { redirect: false });
+      if (previousUsername && previousUsername !== data.username) {
+        // В браузере вошёл другой пользователь — начинаем с главной,
+        // без данных предыдущего пользователя в кэше.
+        queryClient.clear();
+        navigate("/", { replace: true });
+      }
+      return data.username || null;
+    } catch (error) {
+      if (isNetworkError(error)) {
+        // Сеть недоступна — не разлогиниваем (как и при refresh).
+        return null;
+      }
+      // Сессии нет (вышли в админке или она истекла) — локальный выход.
+      clearLocalAuth();
+      queryClient.clear();
+      return null;
+    }
+  }, [applyLoginSuccess, clearLocalAuth, navigate, queryClient]);
 
   const loginUser = async (e, setIsLoading) => {
     e.preventDefault();
@@ -306,24 +366,10 @@ export const AuthProvider = ({ children }) => {
           setAuth(true);
         }
       } else if (error.response?.status === 401 || error.response?.status === 403) {
-        // Refresh реально истёк — logout
-        console.log("[auth] Refresh token expired; logging out");
-        localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
-        localStorage.removeItem("username");
-        localStorage.removeItem("email");
-        localStorage.removeItem("first_name");
-        localStorage.removeItem("last_name");
-        localStorage.removeItem("isSuperuser");
-        localStorage.removeItem("auth_last_check");
-        clearPendingLanguage();
-        setAuth(false);
-        setAuthTokens(null);
-        setUsername(null);
-        setEmail("");
-        setFirstName(null);
-        setLastName(null);
-        setIsSuperuser(false);
-        setCurrency(DEFAULT_CURRENCY);
+        // Refresh истёк. Возможно, вход был через админку (общая сессия
+        // браузера) — пробуем войти по ней, иначе локальный выход.
+        console.log("[auth] Refresh token expired; syncing with browser session");
+        await syncWithSession();
       } else {
         // 500 и прочее — не разлогиниваем
         console.warn("[auth] Unexpected refresh error:", error);
@@ -334,11 +380,56 @@ export const AuthProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  }, [updateUserData, setCurrency]);
+  }, [updateUserData, syncWithSession]);
 
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
+
+  // 401 от API (общая сессия браузера завершена или в ней другой
+  // пользователь — например, вошли/вышли в админке): пересинхронизируемся.
+  useEffect(() => {
+    const onUnauthorized = () => {
+      syncWithSession();
+    };
+    window.addEventListener("photochem:unauthorized", onUnauthorized);
+    return () =>
+      window.removeEventListener("photochem:unauthorized", onUnauthorized);
+  }, [syncWithSession]);
+
+  // При возврате на вкладку сверяем личность с общей сессией браузера:
+  // в админке могли войти под другим пользователем или выйти. Работает
+  // даже на экранах без запросов к API.
+  useEffect(() => {
+    if (!isAuthenticated || !username) return undefined;
+
+    const checkSession = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const response = await api.get(AUTH_SESSION_STATE_API, {
+          withCredentials: true,
+        });
+        const state = response.data || {};
+        const sessionName = state.authenticated ? state.username : null;
+        if (sessionName !== username) {
+          await syncWithSession();
+        }
+      } catch {
+        // Сеть недоступна — не трогаем состояние: следующий запрос API
+        // сам вернёт 401 и запустит пересинхронизацию.
+      }
+    };
+
+    const onActivity = () => {
+      checkSession();
+    };
+    window.addEventListener("focus", onActivity);
+    document.addEventListener("visibilitychange", onActivity);
+    return () => {
+      window.removeEventListener("focus", onActivity);
+      document.removeEventListener("visibilitychange", onActivity);
+    };
+  }, [isAuthenticated, username, syncWithSession]);
 
   // Профиль (валюта и язык интерфейса): тот же кэш, что у страницы профиля,
   // поэтому второй запрос при открытии профиля не уходит.

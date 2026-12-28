@@ -32,8 +32,9 @@ const Login = () => {
 
   usePageTitle("login.title");
 
-  // api/api.js при истёкшей сессии редиректит на /login?session_expired=true —
-  // сообщение показываем здесь, чтобы оно было переведено на текущий язык.
+  // Параметр session_expired остался от прежнего редиректа при истёкшей
+  // сессии: показываем сообщение, если ссылка с ним открыта, — оно должно
+  // быть переведено на текущий язык страницы.
   const sessionExpired =
     new URLSearchParams(location.search).get("session_expired") === "true";
 
