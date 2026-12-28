@@ -1,20 +1,25 @@
 name: photochem
 
+# Переменные, которые реально попадают в контейнеры приложения. Всё, что
+# читает код, должно быть здесь — иначе значение из docker/.env молча
+# игнорируется (паритет проверяет backend/photochem_backend/core/tests_docker_env.py).
 x-app-env: &app-env
   DB_PASSWORD: ${DB_PASSWORD}
   DB_USER: ${DB_USER}
   DB_NAME: ${DB_NAME}
   DB_HOST: ${DB_HOST}
-  DB_PORT: ${DB_PORT}
+  DB_PORT: ${DB_PORT:-5432}
   APP_ADDRESS: ${APP_ADDRESS}
   APP_PORT: ${APP_PORT}
+  APP_SCHEME: ${APP_SCHEME:-}
+  SITE_URL: ${SITE_URL:-}
   DEBUG: ${DEBUG}
-  TIME_ZONE: ${TIME_ZONE}
+  TIME_ZONE: ${TIME_ZONE:-UTC}
   PYTHONUNBUFFERED: "1"
   SUPERUSER_USERNAME: ${SUPERUSER_USERNAME}
   SUPERUSER_PWD: ${SUPERUSER_PWD}
   JWT_SECRET: ${JWT_SECRET}
-  REDIS_URL: ${REDIS_URL}
+  REDIS_URL: ${REDIS_URL:-redis://photochem-redis:6379/0}
   EMAIL_BACKEND: ${EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
   EMAIL_HOST: ${EMAIL_HOST:-}
   EMAIL_PORT: ${EMAIL_PORT:-25}
@@ -22,9 +27,14 @@ x-app-env: &app-env
   EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
   EMAIL_USE_TLS: ${EMAIL_USE_TLS:-False}
   EMAIL_USE_SSL: ${EMAIL_USE_SSL:-False}
+  EMAIL_TIMEOUT: ${EMAIL_TIMEOUT:-10}
   DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-photochem@localhost}
   ADMIN_EMAIL: ${ADMIN_EMAIL:-}
   SERVER_NAME: ${SERVER_NAME:-photochem}
+  REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-True}
+  EMAIL_VERIFICATION_REQUIRED: ${EMAIL_VERIFICATION_REQUIRED:-False}
+  EMAIL_VERIFICATION_TIMEOUT_HOURS: ${EMAIL_VERIFICATION_TIMEOUT_HOURS:-48}
+  PASSWORD_RESET_TIMEOUT_HOURS: ${PASSWORD_RESET_TIMEOUT_HOURS:-2}
   TOTP_ENABLED: ${TOTP_ENABLED:-True}
   TOTP_ISSUER: ${TOTP_ISSUER:-Photochem}
   DJANGO_SESSION_COOKIE_SECURE: ${DJANGO_SESSION_COOKIE_SECURE:-False}

@@ -54,7 +54,7 @@ PORT_SUFFIX = f":{APP_PORT}" if APP_PORT else ''
 # Схема для ссылок в письмах.
 # Дефолт: http при DEBUG, https в проде (TLS обычно терминируется
 # на reverse-proxy перед контейнером). Переопределяется через APP_SCHEME.
-APP_SCHEME = os.getenv('APP_SCHEME', 'http' if DEBUG else 'https')
+APP_SCHEME = os.getenv('APP_SCHEME') or ('http' if DEBUG else 'https')
 
 # Полный публичный URL для писем.
 # Приоритет: явный SITE_URL из .env → сборка из APP_SCHEME + APP_ADDRESS + APP_PORT.
@@ -293,7 +293,7 @@ JAZZMIN_UI_TWEAKS = {
 }
 
 # Redis settings
-REDIS_URL = os.environ.get('REDIS_URL', 'redis://localhost:6379/0')
+REDIS_URL = os.environ.get('REDIS_URL') or 'redis://localhost:6379/0'
 
 CACHES = {
     'default': {
@@ -330,12 +330,12 @@ EMAIL_BACKEND = os.getenv(
     'django.core.mail.backends.console.EmailBackend'
 )
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'localhost')
-EMAIL_PORT = int(os.getenv('EMAIL_PORT', '25'))
+EMAIL_PORT = int(os.getenv('EMAIL_PORT') or '25')
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'False').lower() in ('true', '1', 'yes')
 EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', 'False').lower() in ('true', '1', 'yes')
-EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '10'))
+EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT') or '10')
 
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'photochem@localhost')
 
@@ -417,7 +417,7 @@ LANGUAGES = [(code, _(label)) for code, label in LANGUAGE_CHOICES]
 # backend/tools/compile_po.py для локальной разработки на Windows.
 LOCALE_PATHS = [BASE_DIR / 'locale']
 
-TIME_ZONE = os.getenv('TIME_ZONE', 'UTC')
+TIME_ZONE = os.getenv('TIME_ZONE') or 'UTC'
 
 USE_I18N = True
 

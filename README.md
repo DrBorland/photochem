@@ -491,6 +491,8 @@ EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
 # EMAIL_HOST_PASSWORD=
 # EMAIL_USE_TLS=False
 # EMAIL_USE_SSL=True
+# SMTP connection timeout, seconds
+EMAIL_TIMEOUT=10
 DEFAULT_FROM_EMAIL=photochem@localhost
 ADMIN_EMAIL=
 
