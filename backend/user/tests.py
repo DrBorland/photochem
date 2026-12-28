@@ -8,7 +8,7 @@ from django.utils import translation
 from django.utils.translation import gettext
 from rest_framework.test import APITestCase
 from rest_framework.throttling import ScopedRateThrottle
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 from unittest.mock import patch
 import re
 from io import StringIO
@@ -114,6 +114,18 @@ class AuthenticationTests(APITestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertNotIn('access', response.data)
+
+    def test_login_token_contains_is_staff_claim(self):
+        """Ссылку на /admin/ фронтенд показывает по is_staff, а не по
+        is_superuser: у обычного пользователя признак false."""
+        response = self.client.post(
+            '/api/token/',
+            {'username': 'alice', 'password': 'StrongPass!234'},
+            format='json',
+        )
+
+        payload = AccessToken(response.data['access']).payload
+        self.assertIs(payload['is_staff'], False)
 
 
 class LoginThrottleTests(APITestCase):
@@ -255,6 +267,31 @@ class ProfileTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data['language'], 'ru')
         self.assertEqual(response.data['currency'], 'RUB')
+
+    def test_profile_exposes_is_staff_as_read_only(self):
+        """Фронтенд решает по is_staff, показывать ли ссылку на /admin/;
+        менять признак через профиль нельзя."""
+        self.client.force_authenticate(self.user)
+        response = self.client.get('/api/profile/')
+        self.assertIs(response.data['is_staff'], False)
+
+        update = self.client.put(
+            '/api/profile/', {'is_staff': True}, format='json'
+        )
+        self.assertEqual(update.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.is_staff)
+
+        staff = User.objects.create_user(
+            username='manager',
+            password='StrongPass!234',
+            email='manager@example.com',
+            is_staff=True,
+        )
+        self.client.force_authenticate(staff)
+        self.assertIs(
+            self.client.get('/api/profile/').data['is_staff'], True
+        )
 
 
 class ProfileLanguageTests(APITestCase):
@@ -1864,6 +1901,25 @@ class BrowserSessionTests(APITestCase):
 
         self.assertTrue(response.data['authenticated'])
         self.assertEqual(response.data['username'], 'alice')
+
+    def test_staff_without_superuser_is_marked_staff(self):
+        """Staff без суперправ — тоже администратор для фронтенда."""
+        manager = User.objects.create_user(
+            username='manager',
+            password='StrongPass!234',
+            email='manager@example.com',
+            is_staff=True,
+        )
+        self.client.force_login(manager)
+
+        response = self.client.post('/api/token/session/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIs(response.data['is_staff'], True)
+        self.assertIs(response.data['is_superuser'], False)
+        payload = AccessToken(response.data['access']).payload
+        self.assertIs(payload['is_staff'], True)
+        self.assertIs(payload['is_superuser'], False)
 
     def test_logout_closes_admin_session(self):
         self.client.force_login(self.staff)

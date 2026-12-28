@@ -19,7 +19,9 @@ const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
 
 const NotificationSettings = ({
   authTokens,
-  isSuperuser = false,
+  // Административные уведомления — для staff (бэкенд рассылает их
+  // is_staff=True, см. notifications/services.py).
+  isStaff = false,
   email = "",
   isProfileLoading = false,
   isEmailDirty = false,
@@ -367,7 +369,7 @@ const NotificationSettings = ({
           </div>
         </div>
 
-        {isSuperuser && (
+        {isStaff && (
           <div className="mb-4">
             <h5 className="d-flex align-items-center mb-3">
               <BiUserPlus className="me-2" />

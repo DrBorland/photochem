@@ -74,7 +74,7 @@ const renderProfile = (overrides = {}) => {
     email: "",
     first_name: "Одмен",
     last_name: "Препорода",
-    isSuperuser: true,
+    isStaff: true,
     logoutUser: vi.fn(),
     authTokens: { access: "access-token" },
     updateUserData: vi.fn(),

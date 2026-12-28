@@ -74,6 +74,7 @@ def _login_success_response(user):
         'access': payload['access'],
         'username': payload['username'],
         'is_superuser': payload['is_superuser'],
+        'is_staff': payload['is_staff'],
         'email': payload['email'],
         'first_name': payload['first_name'],
         'last_name': payload['last_name'],

@@ -68,7 +68,7 @@ const Profile = () => {
     email: contextEmail,
     first_name: contextFirstName,
     last_name: contextLastName,
-    isSuperuser,
+    isStaff,
     logoutUser,
     authTokens,
     updateUserData,
@@ -286,7 +286,7 @@ const Profile = () => {
     );
   }
 
-  const roleLabel = isSuperuser
+  const roleLabel = isStaff
     ? t("profile.roles.admin")
     : t("profile.roles.user");
 
@@ -339,7 +339,7 @@ const Profile = () => {
               <div className="profile-badges">
                 <span
                   className={`badge ${
-                    isSuperuser ? "badge-soft-primary" : "badge-soft"
+                    isStaff ? "badge-soft-primary" : "badge-soft"
                   }`}
                 >
                   {roleLabel}
@@ -609,7 +609,7 @@ const Profile = () => {
 
         <NotificationSettings
           authTokens={authTokens}
-          isSuperuser={isSuperuser}
+          isStaff={isStaff}
           email={normalizedSavedEmail}
           isProfileLoading={isProfileLoading}
           isEmailDirty={isEmailDirty}

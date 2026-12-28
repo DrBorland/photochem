@@ -33,13 +33,14 @@ const makeToken = (payload) => {
   return `${encode({ alg: "none", typ: "JWT" })}.${encode(payload)}.signature`;
 };
 
-const storeStaleToken = (firstName, lastName) => {
+const storeStaleToken = (firstName, lastName, claims = {}) => {
   const access = makeToken({
     username: "admin",
     first_name: firstName,
     last_name: lastName,
-    is_superuser: false,
+    is_staff: false,
     exp: Math.floor(Date.now() / 1000) + 3600,
+    ...claims,
   });
   localStorage.setItem(
     AUTH_TOKEN_STORAGE_KEY,
@@ -55,7 +56,7 @@ const profilePayload = (overrides = {}) => ({
   timezone: "Europe/Moscow",
   currency: "RUB",
   language: i18n.resolvedLanguage,
-  is_superuser: false,
+  is_staff: false,
   ...overrides,
 });
 
@@ -65,6 +66,11 @@ const NameProbe = () => {
   const displayName =
     first_name || last_name ? `${first_name} ${last_name}`.trim() : username;
   return <span data-testid="display-name">{displayName}</span>;
+};
+
+const StaffProbe = () => {
+  const { isStaff } = useContext(AuthContext);
+  return <span data-testid="is-staff">{String(Boolean(isStaff))}</span>;
 };
 
 const renderProvider = () => {
@@ -77,6 +83,7 @@ const renderProvider = () => {
       <MemoryRouter>
         <AuthProvider>
           <NameProbe />
+          <StaffProbe />
         </AuthProvider>
       </MemoryRouter>
     </QueryClientProvider>
@@ -114,6 +121,23 @@ describe("AuthProvider — имя пользователя", () => {
     expect(await screen.findByText("admin")).toBeInTheDocument();
     expect(screen.queryByText("Одмэн Препрода")).toBeNull();
   });
+
+  // Признак staff (право на /admin/) тоже сверяется с профилем: в токене он
+  // мог устареть после смены роли администратором.
+  test("признак staff в профиле важнее claims токена", async () => {
+    storeStaleToken("Одмэн", "Препрода", { is_staff: true });
+    api.get.mockResolvedValue({
+      data: profilePayload({ is_staff: false }),
+    });
+
+    renderProvider();
+
+    // До ответа профиля действует claim токена (true), после — профиль.
+    await waitFor(() =>
+      expect(screen.getByTestId("is-staff")).toHaveTextContent("false")
+    );
+    expect(localStorage.getItem("isStaff")).toBe("false");
+  });
 });
 
 
@@ -130,14 +154,14 @@ describe("AuthProvider — единая сессия браузера (SSO с а
         username,
         first_name: "",
         last_name: "",
-        is_superuser: false,
+        is_staff: false,
         exp: Math.floor(Date.now() / 1000) + 3600,
       }),
       username,
       email: `${username}@example.com`,
       first_name: "",
       last_name: "",
-      is_superuser: false,
+      is_staff: false,
     },
   });
 

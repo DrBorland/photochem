@@ -16,7 +16,7 @@ vi.mock("../../hooks/useLanguage", () => ({
   }),
 }));
 
-const renderNavbar = (entry = "/") =>
+const renderNavbar = (entry = "/", auth = {}) =>
   render(
     <ThemeProvider>
       <AuthContext.Provider
@@ -25,8 +25,9 @@ const renderNavbar = (entry = "/") =>
           username: "",
           first_name: "",
           last_name: "",
-          isSuperuser: false,
+          isStaff: false,
           logoutUser: vi.fn(),
+          ...auth,
         }}
       >
         <MemoryRouter initialEntries={[entry]}>
@@ -145,5 +146,30 @@ describe("Navbar", () => {
 
     fireEvent.click(mobileMaterials);
     expect(mobileMaterials).toHaveAttribute("aria-expanded", "false");
+  });
+
+  // Вход в /admin/ разрешён staff-пользователям (суперпользователь — частный
+  // случай), поэтому ссылка показывается по isStaff, а не is_superuser.
+  test("ссылка на админку видна staff-пользователю и скрыта для обычного", () => {
+    const { unmount } = renderNavbar("/", {
+      isAuthenticated: true,
+      username: "boss",
+      isStaff: true,
+    });
+    const adminLinks = screen.getAllByRole("link", {
+      name: "Администрирование",
+    });
+    expect(adminLinks.length).toBeGreaterThan(0);
+    expect(adminLinks[0]).toHaveAttribute("href", "/admin/");
+    unmount();
+
+    renderNavbar("/", {
+      isAuthenticated: true,
+      username: "alice",
+      isStaff: false,
+    });
+    expect(
+      screen.queryByRole("link", { name: "Администрирование" })
+    ).not.toBeInTheDocument();
   });
 });

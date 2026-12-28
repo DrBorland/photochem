@@ -25,6 +25,9 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
 
         token['username'] = user.username
         token['is_superuser'] = user.is_superuser
+        # Право входа в /admin/ — именно is_staff (суперпользователь — частный
+        # случай). Фронтенд по этому признаку показывает ссылку на админку.
+        token['is_staff'] = user.is_staff
         token['first_name'] = user.first_name
         token['last_name'] = user.last_name
 
@@ -73,6 +76,7 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
         data.update({
             'username': self.user.username,
             'is_superuser': self.user.is_superuser,
+            'is_staff': self.user.is_staff,
             'email': self.user.email,
             'first_name': self.user.first_name,
             'last_name': self.user.last_name,
@@ -180,11 +184,12 @@ class UserProfileSerializer(serializers.ModelSerializer):
         model = User
         fields = (
             'id', 'username', 'email', 'email_verified',
-            'first_name', 'last_name',
+            'first_name', 'last_name', 'is_staff',
             'timezone', 'language', 'currency',
         )
         extra_kwargs = {
             'username': {'read_only': True},
+            'is_staff': {'read_only': True},
         }
 
     def get_email_verified(self, obj):
@@ -258,6 +263,7 @@ def login_token_payload(user):
         'refresh': str(refresh),
         'username': user.username,
         'is_superuser': user.is_superuser,
+        'is_staff': user.is_staff,
         'email': user.email,
         'first_name': user.first_name,
         'last_name': user.last_name,

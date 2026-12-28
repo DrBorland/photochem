@@ -174,7 +174,7 @@ const Navbar = () => {
     username,
     first_name,
     last_name,
-    isSuperuser,
+    isStaff,
     logoutUser,
   } = useContext(AuthContext);
 
@@ -319,7 +319,7 @@ const Navbar = () => {
                     {displayName}
                   </button>
                   <ul className="dropdown-menu dropdown-menu-end text-start">
-                    {isSuperuser && (
+                    {isStaff && (
                       <li>
                         <Link to="/admin/" className="dropdown-item" target="_blank" rel="noopener noreferrer" onClick={handleNavLinkClick}>
                           <BiTachometer className="me-2" />
@@ -344,7 +344,7 @@ const Navbar = () => {
                 </li>
 
                 {/* --- МОБИЛКА: Плоский список --- */}
-                {isSuperuser && (
+                {isStaff && (
                   <li className="nav-item d-xl-none w-100">
                     <Link to="/admin/" className="nav-link d-flex align-items-center justify-content-center" target="_blank" rel="noopener noreferrer" onClick={handleNavLinkClick}>
                       <BiTachometer className="me-2" size="1.2em" />

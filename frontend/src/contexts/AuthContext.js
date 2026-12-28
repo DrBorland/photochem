@@ -41,7 +41,7 @@ const AuthContext = createContext({
   first_name: null,
   last_name: null,
   setUsername: () => {},
-  isSuperuser: false,
+  isStaff: false,
   updateUserData: () => {},
   currency: DEFAULT_CURRENCY,
   setCurrency: () => {},
@@ -83,7 +83,8 @@ const applyDecodedUser = (decoded, updateUserData) => {
     username: decoded.username || decoded.name,
     first_name: decoded.first_name || "",
     last_name: decoded.last_name || "",
-    is_superuser: decoded.is_superuser || false,
+    // Право на /admin/ — именно is_staff (суперпользователь — частный случай).
+    is_staff: decoded.is_staff || false,
   });
 };
 
@@ -101,7 +102,7 @@ export const AuthProvider = ({ children }) => {
   const [email, setEmail] = useState(localStorage.getItem("email") || "");
   const [first_name, setFirstName] = useState(localStorage.getItem("first_name") || null);
   const [last_name, setLastName] = useState(localStorage.getItem("last_name") || null);
-  const [isSuperuser, setIsSuperuser] = useState(localStorage.getItem("isSuperuser") === "true");
+  const [isStaff, setIsStaff] = useState(localStorage.getItem("isStaff") === "true");
   const [currency, setCurrencyState] = useState(
     normalizeCurrency(localStorage.getItem("currency") || DEFAULT_CURRENCY)
   );
@@ -140,9 +141,9 @@ export const AuthProvider = ({ children }) => {
       setLastName(data.last_name);
       localStorage.setItem("last_name", data.last_name);
     }
-    if (data.is_superuser !== undefined) {
-      setIsSuperuser(data.is_superuser);
-      localStorage.setItem("isSuperuser", data.is_superuser ? "true" : "false");
+    if (data.is_staff !== undefined) {
+      setIsStaff(data.is_staff);
+      localStorage.setItem("isStaff", data.is_staff ? "true" : "false");
     }
   }, []);
 
@@ -154,6 +155,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.removeItem("email");
       localStorage.removeItem("first_name");
       localStorage.removeItem("last_name");
+      localStorage.removeItem("isStaff");
       localStorage.removeItem("isSuperuser");
       localStorage.removeItem("auth_last_check");
       if (!keepPendingLanguage) clearPendingLanguage();
@@ -163,7 +165,7 @@ export const AuthProvider = ({ children }) => {
       setEmail("");
       setFirstName(null);
       setLastName(null);
-      setIsSuperuser(false);
+      setIsStaff(false);
       setCurrency(DEFAULT_CURRENCY);
     },
     [setCurrency]
@@ -181,7 +183,7 @@ export const AuthProvider = ({ children }) => {
       setEmail("");
       setFirstName(null);
       setLastName(null);
-      setIsSuperuser(false);
+      setIsStaff(false);
       setCurrency(DEFAULT_CURRENCY);
       localStorage.clear();
       setLoading(false);
@@ -463,7 +465,7 @@ export const AuthProvider = ({ children }) => {
       email: profile.email,
       first_name: profile.first_name ?? "",
       last_name: profile.last_name ?? "",
-      is_superuser: profile.is_superuser,
+      is_staff: profile.is_staff,
     });
   }, [profileQuery.data, setCurrency, updateUserData]);
 
@@ -512,7 +514,7 @@ export const AuthProvider = ({ children }) => {
     first_name,
     last_name,
     setUsername,
-    isSuperuser,
+    isStaff,
     updateUserData,
     currency,
     setCurrency,
