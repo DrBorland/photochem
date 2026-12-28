@@ -6,6 +6,7 @@ from .views import (
     LogoutView,
     RegisterView,
     UserProfileView,
+    ChangePasswordView,
     AuthConfigView,
     VerifyEmailView,
     ResendVerificationView,
@@ -43,6 +44,11 @@ urlpatterns = [
     path('api/LogoutUser/', LogoutView.as_view(), name='logout'),
     path('api/register/', RegisterView.as_view(), name='register'),
     path('api/profile/', UserProfileView.as_view(), name='profile'),
+    path(
+        'api/profile/password/',
+        ChangePasswordView.as_view(),
+        name='profile-password',
+    ),
     # Публичные страницы входа: без авторизации.
     path('api/auth-config/', AuthConfigView.as_view(), name='auth-config'),
     path('api/verify-email/', VerifyEmailView.as_view(), name='verify-email'),

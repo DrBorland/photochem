@@ -22,21 +22,17 @@
       "firstName": "First name",
       "lastName": "Last name",
       "email": "Email",
-      "emailDirty": "Email changes are not saved — press “Save changes”.",
+      "emailDirty": "Email changes are not saved — press “Save profile changes”.",
       "emailHint": "Notifications will be sent to this address",
       "username": "Login",
       "usernameHint": "The login cannot be changed",
       "emailVerificationHint": "The address is used for sign-in and notifications; it has to be confirmed.",
       "emailChangeNeedsVerification": "After saving you will need to confirm the new address, otherwise sign-in will be closed."
     },
-    "region": {
-      "title": "Region and currency"
-    },
     "timezone": {
       "title": "Time zone",
       "label": "Time zone",
-      "detect": "Detect from browser",
-      "detectTitle": "Your browser: {{timezone}}",
+      "detectTitle": "Click to use {{timezone}}",
       "hint": "Notifications and the stock digest arrive in this time zone. Browser: <code>{{timezone}}</code>."
     },
     "currency": {
@@ -49,13 +45,27 @@
       },
       "hint": "Used for display only. Prices are not converted when you change the currency."
     },
+    "actions": {
+      "saveProfile": "Save profile changes",
+      "unsaved": "There are unsaved changes"
+    },
     "security": {
       "title": "Security",
       "toggle": "Change password",
       "oldPassword": "Current password",
       "newPassword": "New password",
       "confirmPassword": "Confirm the new password",
-      "hint": "The password is changed on request only. Enable the switch to set a new one."
+      "submit": "Change password",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "hint": "The password is changed with the button. The current session and the admin sign-in stay alive.",
+      "changedToast": "Password changed",
+      "errors": {
+        "oldPasswordRequired": "Enter the current password",
+        "newPasswordRequired": "Enter a new password",
+        "tooMany": "Too many attempts. Try again later.",
+        "failed": "Could not change the password. Try again later."
+      }
     },
     "totp": {
       "title": "Two-factor authentication",
@@ -123,7 +133,7 @@
     "testSent": "Test email sent",
     "testFailed": "Could not send the test email",
     "noEmailTitle": "Email is not set.",
-    "noEmailText": "While there is no saved email in the profile, emails and the test email are unavailable. Enter an address in the “Personal data” block and press “Save changes”.",
+    "noEmailText": "While there is no saved email in the profile, emails and the test email are unavailable. Enter an address in the “Personal data” block and press “Save profile changes”.",
     "dirtyTitle": "There are unsaved email changes.",
     "dirtyWithEmail": "Until the changes are saved, emails go to {{email}}.",
     "dirtyWithoutEmail": "Until the changes are saved, no emails will be sent.",

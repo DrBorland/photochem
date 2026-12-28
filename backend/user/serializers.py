@@ -162,8 +162,6 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class UserProfileSerializer(serializers.ModelSerializer):
-    old_password = serializers.CharField(write_only=True, required=False)
-    new_password = serializers.CharField(write_only=True, required=False)
     # Подтверждён ли адрес: профиль показывает статус и подсказку о повторной
     # отправке письма. Только чтение — менять отметку можно лишь переходом по
     # ссылке (или действием администратора).
@@ -183,7 +181,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
         fields = (
             'id', 'username', 'email', 'email_verified',
             'first_name', 'last_name',
-            'timezone', 'language', 'currency', 'old_password', 'new_password',
+            'timezone', 'language', 'currency',
         )
         extra_kwargs = {
             'username': {'read_only': True},

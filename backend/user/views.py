@@ -4,6 +4,7 @@ from django.contrib.auth import (
     get_user as get_session_user,
     login as django_login,
     logout as django_logout,
+    update_session_auth_hash,
 )
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
@@ -880,3 +881,62 @@ class UserProfileView(APIView):
         except Exception as e:
             logger.error(f"Failed to update user profile: {str(e)} | {user_info}", exc_info=True)
             raise
+
+
+class ChangePasswordView(APIView):
+    """POST /api/profile/password/ — смена пароля из профиля.
+
+    Отдельно от ``PUT /api/profile/``: у пароля своя кнопка и своя проверка.
+    Текущую сессию не закрываем (``update_session_auth_hash``), иначе смена
+    пароля выкидывала бы и из приложения, и из админки — она общая.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+        user_info = f"user={user.username}"
+        old_password = request.data.get('old_password') or ''
+        new_password = request.data.get('new_password') or ''
+
+        # Перебор текущего пароля с уже открытой сессии: 5 попыток / 15 мин.
+        if rate_limits.hit('password_change', str(user.pk)):
+            logger.warning(f"Password change throttled | {user_info}")
+            return Response(
+                {
+                    'code': 'too_many_attempts',
+                    'detail': _('Слишком много попыток. Попробуйте позже.'),
+                },
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+
+        if not old_password or not user.check_password(old_password):
+            logger.info(
+                f"Password change failed: wrong current password | {user_info}"
+            )
+            return Response(
+                {'old_password': [_('Неверный текущий пароль.')]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not new_password:
+            return Response(
+                {'new_password': [_('Введите новый пароль.')]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            validate_password(new_password, user=user)
+        except DjangoValidationError as e:
+            return Response(
+                {'new_password': list(e.messages)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user.set_password(new_password)
+        user.save(update_fields=['password'])
+        # Та же сессия открыта и в админке — оставляем её живой.
+        update_session_auth_hash(request._request, user)
+        rate_limits.reset('password_change', str(user.pk))
+        logger.info(f"Password changed | {user_info}")
+        return Response({'detail': 'password_changed'})

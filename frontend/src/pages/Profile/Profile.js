@@ -7,18 +7,16 @@ import { toast } from "react-toastify";
 import AuthContext from "../../contexts/AuthContext";
 import ScrollToTopButton from "../../components/ScrollToTopButton";
 import DataUnavailable from "../../components/DataUnavailable";
-import LanguageSwitcher from "../../components/LanguageSwitcher";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PROFILE_QUERY_KEY } from "../../queryClient";
 import {
   BiIdCard,
-  BiGlobe,
-  BiWorld,
   BiEnvelope,
   BiSave,
   BiShieldQuarter,
 } from "react-icons/bi";
 import NotificationSettings from "./NotificationSettings";
+import PasswordSettings from "./PasswordSettings";
 import TotpSettings from "./TotpSettings";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useAuthConfig } from "../../hooks/useAuthConfig";
@@ -87,14 +85,7 @@ const Profile = () => {
     currency: contextCurrency || DEFAULT_CURRENCY,
   });
   const [savedEmail, setSavedEmail] = useState(contextEmail || "");
-  const [passwordData, setPasswordData] = useState({
-    old_password: "",
-    new_password1: "",
-    new_password2: "",
-  });
   const [isLoading, setIsLoading] = useState(false);
-  const [errors, setErrors] = useState({});
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const authConfig = useAuthConfig();
@@ -181,13 +172,6 @@ const Profile = () => {
     });
   };
 
-  const handlePasswordChange = (e) => {
-    setPasswordData({
-      ...passwordData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
   const handleUseBrowserTimezone = () => {
     setFormData((prev) => ({ ...prev, timezone: browserTimezone }));
     toast.info(t("profile.timezoneChangedToast", { timezone: browserTimezone }));
@@ -224,41 +208,13 @@ const Profile = () => {
     }
   };
 
-  const validatePasswordChange = () => {
-    const newErrors = {};
-
-    if (isChangingPassword) {
-      if (!passwordData.old_password) {
-        newErrors.old_password = t("profile.errors.oldPasswordRequired");
-      }
-      if (passwordData.new_password1 !== passwordData.new_password2) {
-        newErrors.new_password2 = t("profile.errors.passwordMismatch");
-      }
-      if (passwordData.new_password1.length < 8) {
-        newErrors.new_password1 = t("profile.errors.passwordTooShort");
-      }
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
+  // Сохраняет только поля формы профиля: имя, email, часовой пояс и валюту.
+  // Пароль и двухфакторная защита — отдельные действия в блоке «Безопасность».
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validatePasswordChange()) return;
-
     setIsLoading(true);
     try {
-      let dataToSend = { ...formData };
-      if (isChangingPassword) {
-        dataToSend = {
-          ...dataToSend,
-          old_password: passwordData.old_password,
-          new_password: passwordData.new_password1,
-        };
-      }
-
-      const response = await api.put("/profile/", dataToSend, {
+      const response = await api.put("/profile/", formData, {
         headers: { Authorization: `Bearer ${authTokens?.access}` },
       });
 
@@ -303,25 +259,9 @@ const Profile = () => {
       });
 
       toast.success(t("profile.savedToast"));
-      setPasswordData({
-        old_password: "",
-        new_password1: "",
-        new_password2: "",
-      });
-      setIsChangingPassword(false);
     } catch (error) {
       console.error("Ошибка обновления:", error);
-      if (error.response?.data?.old_password) {
-        const errorMessage = Array.isArray(error.response.data.old_password)
-          ? error.response.data.old_password[0]
-          : error.response.data.old_password;
-        setErrors({ ...errors, old_password: errorMessage });
-      } else if (error.response?.data?.new_password) {
-        const errorMessage = Array.isArray(error.response.data.new_password)
-          ? error.response.data.new_password[0]
-          : error.response.data.new_password;
-        setErrors({ ...errors, new_password1: errorMessage });
-      } else if (error.response?.data?.timezone) {
+      if (error.response?.data?.timezone) {
         toast.error(error.response.data.timezone[0] || t("profile.errors.timezoneInvalid"));
       } else {
         toast.error(t("profile.errors.updateFailed"));
@@ -356,6 +296,15 @@ const Profile = () => {
   const normalizedSavedEmail = savedEmail.trim();
   const hasSavedEmail = Boolean(normalizedSavedEmail);
   const isEmailDirty = formData.email.trim() !== normalizedSavedEmail;
+  // Отличается ли форма профиля от сохранённого — подсказка у кнопки.
+  const savedProfile = profileQuery.data;
+  const isProfileDirty =
+    Boolean(savedProfile) &&
+    ((formData.first_name || "") !== (savedProfile.first_name || "") ||
+      (formData.last_name || "") !== (savedProfile.last_name || "") ||
+      formData.email.trim() !== (savedProfile.email || "").trim() ||
+      formData.timezone !== (savedProfile.timezone || "UTC") ||
+      formData.currency !== (savedProfile.currency || DEFAULT_CURRENCY));
   const emailVerificationRequired = Boolean(
     authConfig.email_verification_required
   );
@@ -544,53 +493,47 @@ const Profile = () => {
                   <div className="form-text">{t("profile.personal.usernameHint")}</div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Регион и валюта */}
-          <div className="card mb-4">
-            <div className="card-header">
-              <h5 className="mb-0">
-                <BiGlobe className="me-2" />
-                {t("profile.region.title")}
-              </h5>
-            </div>
-            <div className="card-body">
+              {/* Регион и валюта — в той же карточке: одна кнопка сохраняет
+                  всё, что видно в этом блоке */}
+              <hr className="my-3" />
+
               <div className="row g-3">
                 <div className="col-12 col-lg-6">
                   <label htmlFor="timezone" className="form-label">
                     {t("profile.timezone.label")}
                   </label>
-                  <div className="d-flex flex-wrap gap-2">
-                    <select
-                      className="form-select flex-grow-1"
-                      id="timezone"
-                      name="timezone"
-                      value={formData.timezone}
-                      onChange={handleChange}
-                    >
-                      {timezones.map((tz) => (
-                        <option key={tz} value={tz}>
-                          {tz}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      className="btn btn-outline-secondary text-nowrap"
-                      onClick={handleUseBrowserTimezone}
-                      title={t("profile.timezone.detectTitle", {
-                        timezone: browserTimezone,
-                      })}
-                    >
-                      {t("profile.timezone.detect")}
-                    </button>
-                  </div>
+                  <select
+                    className="form-select"
+                    id="timezone"
+                    name="timezone"
+                    value={formData.timezone}
+                    onChange={handleChange}
+                  >
+                    {timezones.map((tz) => (
+                      <option key={tz} value={tz}>
+                        {tz}
+                      </option>
+                    ))}
+                  </select>
                   <div className="form-text">
                     <Trans
                       i18nKey="profile.timezone.hint"
                       values={{ timezone: browserTimezone }}
-                      components={{ code: <code /> }}
+                      components={{
+                        /* Часовой пояс браузера в тексте — кликабельный:
+                           нажатие подставляет его в список. */
+                        code: (
+                          <button
+                            type="button"
+                            className="timezone-detect-link"
+                            onClick={handleUseBrowserTimezone}
+                            title={t("profile.timezone.detectTitle", {
+                              timezone: browserTimezone,
+                            })}
+                          />
+                        ),
+                      }}
                     />
                   </div>
                 </div>
@@ -616,121 +559,12 @@ const Profile = () => {
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Язык интерфейса */}
-          <div className="card mb-4">
-            <div className="card-header">
-              <h5 className="mb-0">
-                <BiWorld className="me-2" />
-                {t("language.sectionTitle")}
-              </h5>
-            </div>
-            <div className="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
-              <span className="form-text mb-0">{t("language.sectionHint")}</span>
-              <LanguageSwitcher variant="on-light" />
-            </div>
-          </div>
-
-          {/* Безопасность */}
-          <div className="card mb-4">
-            <div className="card-header">
-              <h5 className="mb-0">
-                <BiShieldQuarter className="me-2" />
-                {t("profile.security.title")}
-              </h5>
-            </div>
-            <div className="card-body">
-              <div className="form-check form-switch mb-3">
-                <input
-                  className="form-check-input"
-                  type="checkbox"
-                  id="changePasswordCheck"
-                  checked={isChangingPassword}
-                  onChange={() => setIsChangingPassword(!isChangingPassword)}
-                />
-                <label
-                  className="form-check-label"
-                  htmlFor="changePasswordCheck"
-                >
-                  {t("profile.security.toggle")}
-                </label>
-              </div>
-
-              {isChangingPassword ? (
-                <div className="row g-3">
-                  <div className="col-md-4">
-                    <label htmlFor="old_password" className="form-label">
-                      {t("profile.security.oldPassword")}
-                    </label>
-                    <input
-                      type="password"
-                      className={`form-control ${
-                        errors.old_password ? "is-invalid" : ""
-                      }`}
-                      id="old_password"
-                      name="old_password"
-                      value={passwordData.old_password}
-                      onChange={handlePasswordChange}
-                    />
-                    {errors.old_password && (
-                      <div className="invalid-feedback">
-                        {errors.old_password}
-                      </div>
-                    )}
-                  </div>
-                  <div className="col-md-4">
-                    <label htmlFor="new_password1" className="form-label">
-                      {t("profile.security.newPassword")}
-                    </label>
-                    <input
-                      type="password"
-                      className={`form-control ${
-                        errors.new_password1 ? "is-invalid" : ""
-                      }`}
-                      id="new_password1"
-                      name="new_password1"
-                      value={passwordData.new_password1}
-                      onChange={handlePasswordChange}
-                    />
-                    {errors.new_password1 && (
-                      <div className="invalid-feedback">
-                        {errors.new_password1}
-                      </div>
-                    )}
-                  </div>
-                  <div className="col-md-4">
-                    <label htmlFor="new_password2" className="form-label">
-                      {t("profile.security.confirmPassword")}
-                    </label>
-                    <input
-                      type="password"
-                      className={`form-control ${
-                        errors.new_password2 ? "is-invalid" : ""
-                      }`}
-                      id="new_password2"
-                      name="new_password2"
-                      value={passwordData.new_password2}
-                      onChange={handlePasswordChange}
-                    />
-                    {errors.new_password2 && (
-                      <div className="invalid-feedback">
-                        {errors.new_password2}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="form-text mb-0">
-                  {t("profile.security.hint")}
-                </div>
+            <div className="card-footer profile-card-footer d-flex flex-wrap align-items-center justify-content-end gap-2">
+              {isProfileDirty && (
+                <span className="small text-warning" role="status">
+                  {t("profile.actions.unsaved")}
+                </span>
               )}
-            </div>
-          </div>
-
-          {/* Панель действий */}
-          <div className="profile-actions card mb-4">
-            <div className="card-body d-flex justify-content-end gap-2 flex-wrap">
               <button
                 type="submit"
                 className="btn btn-primary"
@@ -747,7 +581,7 @@ const Profile = () => {
                 ) : (
                   <>
                     <BiSave className="me-2" />
-                    {t("actions.saveChanges")}
+                    {t("profile.actions.saveProfile")}
                   </>
                 )}
               </button>
@@ -755,12 +589,23 @@ const Profile = () => {
           </div>
         </form>
 
-        {/* Двухфакторная защита (TOTP): своя форма — вне общей формы профиля,
-            иначе вложенные <form> ломают отправку */}
-        <TotpSettings
-          authTokens={authTokens}
-          totpEnabled={authConfig.totp_enabled}
-        />
+        {/* Безопасность: пароль и двухфакторная защита — одна карточка,
+            вне формы профиля: у каждого действия своя кнопка */}
+        <div className="card mb-4">
+          <div className="card-header">
+            <h5 className="mb-0">
+              <BiShieldQuarter className="me-2" />
+              {t("profile.security.title")}
+            </h5>
+          </div>
+          <div className="card-body">
+            <PasswordSettings authTokens={authTokens} />
+            <TotpSettings
+              authTokens={authTokens}
+              totpEnabled={authConfig.totp_enabled}
+            />
+          </div>
+        </div>
 
         <NotificationSettings
           authTokens={authTokens}

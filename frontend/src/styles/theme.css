@@ -2649,13 +2649,44 @@ h1, h2, h3, h4, h5, h6 {
   white-space: nowrap;
 }
 
-/* Панель действий */
-.profile-actions {
-  background-color: var(--bg-secondary) !important;
+/* Кликабельный часовой пояс браузера в подсказке (замена кнопки
+   «Определить по браузеру»): выглядит как код, но нажимается */
+.timezone-detect-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.875em;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 
-.profile-actions .card-body {
+.timezone-detect-link:hover,
+.timezone-detect-link:focus-visible {
+  text-decoration-style: solid;
+  text-decoration-color: var(--bs-primary, #0d6efd);
+}
+
+/* Подвал карточки «Личные данные» с кнопкой сохранения профиля */
+.profile-card-footer {
+  background-color: var(--bg-secondary) !important;
   padding: 0.85rem 1rem;
+}
+
+/* Подсекции карточки «Безопасность» (пароль, двухфакторная защита) */
+.security-section--divided {
+  border-top: 1px solid var(--border-color);
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+}
+
+.security-section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
 }
 
 @media (max-width: 575.98px) {

@@ -171,6 +171,11 @@ carry a “?” icon next to the heading that opens the matching article.
   nothing is revoked — there is nothing to confirm.
 - **Password reset**: `/forgot-password` → email → `/reset-password`. The link
   is one-time; after the password changes all previous sessions are dropped.
+- **Changing the password in the profile**: “Security” → “Change password” →
+  the current and the new password (8+ characters, Django validators) →
+  `POST /api/profile/password/`. The current session and the admin sign-in stay
+  alive; this is a separate action — the “Save profile changes” button does not
+  touch the password.
 - **An instance without SMTP stays usable**: accounts are confirmed with the
   “Confirm email manually” action in the admin or with
   `python manage.py verify_user <login>`; the confirmation and reset links are
@@ -864,6 +869,7 @@ whenever `test` is among the arguments, leaving the production Redis untouched.
 | POST | `/api/password-reset/confirm/` | Set a new password from the link |
 | POST | `/api/LogoutUser/` | Sign out (clears the cookie, outstanding tokens and the admin session) |
 | GET/PUT | `/api/profile/` | User profile |
+| POST | `/api/profile/password/` | Change the password (current + new; session stays alive) |
 | GET/PUT | `/api/notification-settings/` | Notification settings |
 | POST | `/api/notification-settings/test-email/` | Test email |
 | — | `/api/scans/*` | Scan catalog: entries and drafts in one list (`kind`: `scan`/`draft`), multi-select filters |

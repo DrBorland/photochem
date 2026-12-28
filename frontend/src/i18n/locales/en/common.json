@@ -33,8 +33,6 @@
   },
   "language": {
     "label": "Interface language",
-    "sectionTitle": "Interface language",
-    "sectionHint": "The interface switches immediately and is remembered in this browser.",
     "current": "Current language: {{language}}",
     "switchTo": "Switch to {{language}}",
     "names": {

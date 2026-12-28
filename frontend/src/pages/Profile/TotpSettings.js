@@ -245,14 +245,11 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
   }
 
   return (
-    <div className="card mb-4">
-      <div className="card-header">
-        <h5 className="mb-0">
-          <BiShieldQuarter className="me-2" />
-          {t("profile.totp.title")}
-        </h5>
-      </div>
-      <div className="card-body">
+    <section className="security-section security-section--divided">
+      <h6 className="security-section-title">
+        <BiShieldQuarter className="me-2" />
+        {t("profile.totp.title")}
+      </h6>
         {formError && (
           <div className="alert alert-danger py-2 small" role="alert">
             {formError}
@@ -442,8 +439,7 @@ const TotpSettings = ({ authTokens, totpEnabled = true }) => {
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </section>
   );
 };
 

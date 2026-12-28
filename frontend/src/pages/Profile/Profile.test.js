@@ -1,5 +1,5 @@
 // frontend\src\pages\Profile\Profile.test.js
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -7,7 +7,6 @@ import { vi } from "vitest";
 import api from "../../api/api";
 import AuthContext from "../../contexts/AuthContext";
 import { useAuthConfig } from "../../hooks/useAuthConfig";
-import i18n from "../../i18n";
 import Profile from "./Profile";
 
 vi.mock("../../hooks/useAuthConfig", () => ({
@@ -185,30 +184,6 @@ describe("Profile — отображение email", () => {
   });
 });
 
-describe("Profile — переключение языка", () => {
-  afterEach(async () => {
-    await act(async () => {
-      await i18n.changeLanguage("ru");
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-  });
-
-  test("смена языка меняет подписи на странице", async () => {
-    mockApi({ savedEmail: "user@example.com" });
-    renderProfile();
-
-    expect(await screen.findByText("Язык интерфейса")).toBeInTheDocument();
-
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", { name: "EN" }));
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-
-    expect(await screen.findByText("Interface language")).toBeInTheDocument();
-    expect(screen.queryByText("Язык интерфейса")).not.toBeInTheDocument();
-  });
-});
-
 describe("Profile — подтверждение email", () => {
   const mockProfile = (data) => {
     api.get.mockImplementation((url) => {
@@ -347,6 +322,72 @@ describe("Profile — двухфакторная защита (TOTP)", () => {
     // Регрессия: TOTP-форма не должна быть вложена в общую форму профиля,
     // иначе тот же клик отправляет ещё и сохранение профиля.
     expect(api.put).not.toHaveBeenCalled();
+  });
+});
+
+
+
+describe("Profile — смена пароля вне формы профиля", () => {
+  test("«Изменить пароль» шлёт POST /profile/password/, а не PUT /profile/", async () => {
+    mockApi();
+    api.put.mockResolvedValue({ data: buildProfile("") });
+    api.post.mockResolvedValue({ data: { detail: "password_changed" } });
+
+    renderProfile();
+
+    fireEvent.click(await screen.findByLabelText("Изменить пароль"));
+    fireEvent.change(screen.getByLabelText("Текущий пароль"), {
+      target: { value: "StrongPass!234" },
+    });
+    fireEvent.change(screen.getByLabelText("Новый пароль"), {
+      target: { value: "AnotherStrong!567" },
+    });
+    fireEvent.change(screen.getByLabelText("Подтвердите новый пароль"), {
+      target: { value: "AnotherStrong!567" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Изменить пароль" }));
+
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith(
+        "/profile/password/",
+        {
+          old_password: "StrongPass!234",
+          new_password: "AnotherStrong!567",
+        },
+        expect.anything()
+      )
+    );
+    expect(api.put).not.toHaveBeenCalled();
+  });
+
+  test("кнопка сохранения показывает несохранённые изменения", async () => {
+    mockApi({ savedEmail: "old@example.com" });
+    renderProfile();
+
+    const emailInput = await screen.findByLabelText("Email");
+    await waitFor(() => expect(emailInput).toHaveValue("old@example.com"));
+    expect(
+      screen.queryByText("Есть несохранённые изменения")
+    ).toBeNull();
+
+    await userEvent.type(emailInput, "x");
+
+    expect(
+      screen.getByText("Есть несохранённые изменения")
+    ).toBeInTheDocument();
+  });
+
+  test("клик по часовому поясу браузера в подсказке подставляет его", async () => {
+    mockApi();
+    renderProfile();
+
+    const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const select = await screen.findByLabelText("Часовой пояс");
+    fireEvent.click(
+      await screen.findByRole("button", { name: browserTimezone })
+    );
+
+    expect(select).toHaveValue(browserTimezone);
   });
 });
 

@@ -1925,3 +1925,107 @@ class BrowserSessionTests(APITestCase):
         self.assertEqual(response.status_code, 403)
         self.assertEqual(response.data['code'], 'email_not_verified')
 
+
+
+class ChangePasswordTests(APITestCase):
+    """POST /api/profile/password/ — смена пароля из профиля."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user(
+            username='alice',
+            password='StrongPass!234',
+            email='alice@example.com',
+        )
+
+    def setUp(self):
+        cache.clear()
+        self.client.force_authenticate(self.user)
+
+    def change(self, old_password='StrongPass!234', new_password='AnotherStrong!567'):
+        return self.client.post(
+            '/api/profile/password/',
+            {'old_password': old_password, 'new_password': new_password},
+            format='json',
+        )
+
+    def test_change_password_updates_hash(self):
+        response = self.change()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['detail'], 'password_changed')
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('AnotherStrong!567'))
+        self.assertFalse(self.user.check_password('StrongPass!234'))
+
+    def test_wrong_current_password_is_rejected(self):
+        response = self.change(old_password='wrong-password')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('old_password', response.data)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('StrongPass!234'))
+
+    def test_weak_new_password_is_rejected(self):
+        response = self.change(new_password='123')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('new_password', response.data)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('StrongPass!234'))
+
+    def test_requires_authentication(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.change()
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_attempts_are_limited(self):
+        for _ in range(5):
+            self.assertEqual(
+                self.change(old_password='wrong-password').status_code, 400
+            )
+        response = self.change(new_password='AnotherStrong!567')
+
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.data['code'], 'too_many_attempts')
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('StrongPass!234'))
+
+    def test_profile_put_does_not_change_password(self):
+        response = self.client.put(
+            '/api/profile/',
+            {
+                'first_name': 'Alice',
+                'old_password': 'StrongPass!234',
+                'new_password': 'AnotherStrong!567',
+            },
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('StrongPass!234'))
+        self.assertEqual(self.user.first_name, 'Alice')
+
+    def test_browser_session_survives_password_change(self):
+        """Сессия браузера (общая с админкой) не рвётся при смене пароля."""
+        staff = User.objects.create_user(
+            username='boss',
+            password='StrongPass!234',
+            email='boss@example.com',
+            is_staff=True,
+            is_superuser=True,
+        )
+        self.client.force_login(staff)
+        self.client.force_authenticate(staff)
+
+        response = self.change(new_password='AnotherStrong!567')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            int(self.client.session['_auth_user_id']), staff.pk
+        )
+        self.assertEqual(self.client.get('/admin/').status_code, 200)
+

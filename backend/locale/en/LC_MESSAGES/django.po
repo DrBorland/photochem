@@ -984,3 +984,12 @@ msgstr "Another account signed in — please sign in again."
 msgid "Сессия не найдена — войдите заново."
 msgstr "No session found — please sign in again."
 
+
+#: user/views.py (смена пароля в профиле)
+msgid "Введите новый пароль."
+msgstr "Enter a new password."
+
+#: user/views.py (смена пароля в профиле)
+msgid "Неверный текущий пароль."
+msgstr "The current password is wrong."
+

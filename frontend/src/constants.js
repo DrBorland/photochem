@@ -30,3 +30,5 @@ export const TOTP_SETUP_API = "/totp/setup/";
 export const TOTP_CONFIRM_API = "/totp/confirm/";
 export const TOTP_RECOVERY_CODES_API = "/totp/recovery-codes/";
 export const TOTP_DISABLE_API = "/totp/disable/";
+// Смена пароля в профиле (своя кнопка, отдельно от PUT /profile/).
+export const PROFILE_PASSWORD_API = "/profile/password/";
