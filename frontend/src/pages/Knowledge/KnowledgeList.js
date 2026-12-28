@@ -11,6 +11,7 @@ import {
   BiDuplicate,
   BiEdit,
   BiFilter,
+  BiGitMerge,
   BiPlus,
   BiReset,
   BiSearch,
@@ -22,6 +23,7 @@ import { KNOWLEDGE_API } from "../../constants";
 import Loader from "../../components/Loader";
 import DataUnavailable from "../../components/DataUnavailable";
 import ConfirmModal from "../../components/ConfirmModal";
+import KnowledgeMergeModal from "../../components/KnowledgeMergeModal";
 import MarkdownNote from "../../components/MarkdownNote";
 import ImportKnowledgeModal from "../../components/ImportKnowledgeModal";
 import MultiSelectPills from "../../components/MultiSelectPills";
@@ -40,7 +42,7 @@ import {
 } from "../../utils/filterUrl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../queryClient";
-import DataTable, { actionsColumn, CopyAction, DeleteAction, EditAction, TableActions } from "../../components/DataTable";
+import DataTable, { actionsColumn, CopyAction, DeleteAction, EditAction, MergeAction, TableActions } from "../../components/DataTable";
 
 // Стабильная «пустая» ссылка: иначе useMemo ниже пересчитывался бы каждый рендер.
 const EMPTY_ROWS = [];
@@ -226,6 +228,9 @@ const KnowledgeList = ({ kind: routeKind = "camera" }) => {
   const returnTo = { listPath, listSearch: searchParams.toString() };
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [showImportModal, setShowImportModal] = useState(false);
+  // Ручное слияние дублей: исходная строка и признак отправки запроса.
+  const [mergeSource, setMergeSource] = useState(null);
+  const [isMerging, setIsMerging] = useState(false);
   const { isExporting, exportProgress, exportFile } = useFileExport();
 
   usePageTitle(kind === "lens" ? "knowledge.tabs.lens" : "knowledge.tabs.camera");
@@ -544,6 +549,27 @@ const KnowledgeList = ({ kind: routeKind = "camera" }) => {
     }
   };
 
+  // Ручное слияние двух строк (названия не вложены друг в друга):
+  // связанные записи и карточки объединяет бэкенд одним запросом.
+  const handleRowMerge = async (targetRow) => {
+    if (!mergeSource || !targetRow) return;
+    setIsMerging(true);
+    try {
+      await api.post(`${KNOWLEDGE_API}merge/`, {
+        kind,
+        source_name: mergeSource.name,
+        target_name: targetRow.name,
+      });
+      toast.success(t("knowledge.merge.done", { name: targetRow.name }));
+      setMergeSource(null);
+      loadData();
+    } catch (error) {
+      toast.error(t("knowledge.messages.mergeError"));
+    } finally {
+      setIsMerging(false);
+    }
+  };
+
   if (isLoading) {
     return <Loader />;
   }
@@ -715,24 +741,38 @@ const KnowledgeList = ({ kind: routeKind = "camera" }) => {
               state={{ ...returnTo, copyFrom: row.card }}
               title={t("actions.copy")}
             />
+            {rows.length > 1 && (
+              <MergeAction
+                onClick={() => setMergeSource(row)}
+                title={t("knowledge.merge.action")}
+              />
+            )}
             <DeleteAction
               onClick={() => setConfirmDelete(row)}
               title={t("actions.delete")}
             />
           </TableActions>
         ) : (
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-primary w-auto"
-            onClick={() =>
-              navigate(
-                `${listPath}/new?name=${encodeURIComponent(row.name)}`,
-                { state: returnTo }
-              )
-            }
-          >
-            {t("knowledge.fillCard")}
-          </button>
+          <TableActions>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-primary w-auto"
+              onClick={() =>
+                navigate(
+                  `${listPath}/new?name=${encodeURIComponent(row.name)}`,
+                  { state: returnTo }
+                )
+              }
+            >
+              {t("knowledge.fillCard")}
+            </button>
+            {rows.length > 1 && (
+              <MergeAction
+                onClick={() => setMergeSource(row)}
+                title={t("knowledge.merge.action")}
+              />
+            )}
+          </TableActions>
         ),
     }),
   ];
@@ -1140,6 +1180,16 @@ const KnowledgeList = ({ kind: routeKind = "camera" }) => {
                         >
                           <BiDuplicate />
                         </button>
+                        {rows.length > 1 && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-secondary"
+                            title={t("knowledge.merge.action")}
+                            onClick={() => setMergeSource(row)}
+                          >
+                            <BiGitMerge />
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="btn btn-sm btn-outline-danger"
@@ -1150,20 +1200,32 @@ const KnowledgeList = ({ kind: routeKind = "camera" }) => {
                         </button>
                       </>
                     ) : (
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-primary"
-                        onClick={() =>
-                          navigate(
-                            `${listPath}/new?name=${encodeURIComponent(
-                              row.name
-                            )}`,
-                            { state: returnTo }
-                          )
-                        }
-                      >
-                        {t("knowledge.fillCard")}
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-primary"
+                          onClick={() =>
+                            navigate(
+                              `${listPath}/new?name=${encodeURIComponent(
+                                row.name
+                              )}`,
+                              { state: returnTo }
+                            )
+                          }
+                        >
+                          {t("knowledge.fillCard")}
+                        </button>
+                        {rows.length > 1 && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-secondary"
+                            title={t("knowledge.merge.action")}
+                            onClick={() => setMergeSource(row)}
+                          >
+                            <BiGitMerge />
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>
@@ -1190,6 +1252,15 @@ const KnowledgeList = ({ kind: routeKind = "camera" }) => {
         })}
         confirmText={t("knowledge.confirmDelete.confirm")}
         cancelText={t("actions.cancel")}
+      />
+
+      <KnowledgeMergeModal
+        isOpen={Boolean(mergeSource)}
+        source={mergeSource}
+        rows={rows}
+        isSaving={isMerging}
+        onClose={() => setMergeSource(null)}
+        onConfirm={handleRowMerge}
       />
     </div>
   );

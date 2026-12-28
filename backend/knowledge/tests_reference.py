@@ -10,9 +10,10 @@ from devchart.models import UserRecipe
 from materials.models import ChemicalProduct, ChemicalType, FilmStock
 from scans.models import Scan, ScanDraft
 
-from .models import DeveloperCard, FilmCard, LabCard
+from .models import Camera, DeveloperCard, FilmCard, LabCard, Lens
 from .reference_service import build_reference_overview
 from .rename_service import rename_knowledge_value
+from .service import build_overview
 
 
 class ReferenceOverviewTests(TestCase):
@@ -686,4 +687,257 @@ class KnowledgeSpreadsheetTests(TestCase):
         self.assertEqual(film.rating, 5)
         self.assertEqual(film.tags, ['color', 'portrait'])
         self.assertEqual(film.notes, 'Warm skin tones')
+
+
+class KnowledgeRowMergeTests(TestCase):
+    """Ручное слияние двух строк базы знаний (без вложенности названий)."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='merger', password='secret123'
+        )
+        UserRecipe.objects.filter(user=self.user).delete()
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.user)
+
+    def merge(self, **payload):
+        payload.setdefault('kind', 'camera')
+        return self.client.post(
+            '/api/knowledge/merge/', payload, format='json'
+        )
+
+    def test_merges_two_cards_and_renames_history(self):
+        Scan.objects.create(
+            user=self.user,
+            scan_date=date(2026, 1, 1),
+            camera='Nikkor 85 1.8',
+            film='HP5',
+        )
+        Scan.objects.create(
+            user=self.user,
+            scan_date=date(2026, 1, 2),
+            camera='Nikon 85/1.8',
+            film='HP5',
+        )
+        source = Camera.objects.create(
+            user=self.user,
+            name='Nikkor 85 1.8',
+            brand='Nikkor',
+            condition='good',
+            notes='резкий',
+            rating=4,
+            tags=['портрет', 'любимый'],
+        )
+        target = Camera.objects.create(
+            user=self.user,
+            name='Nikon 85/1.8',
+            mount='Nikon F',
+            notes='куплен б/у',
+            tags=['портрет'],
+        )
+
+        response = self.merge(
+            source_name='Nikkor 85 1.8', target_name='Nikon 85/1.8'
+        )
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertTrue(response.data['merged'])
+        self.assertEqual(response.data['name'], 'Nikon 85/1.8')
+        self.assertEqual(response.data['renamed'], 1)
+        self.assertEqual(response.data['details'], {'scans': 1})
+
+        self.assertFalse(Camera.objects.filter(pk=source.pk).exists())
+        target.refresh_from_db()
+        # Пустые поля цели заполнились из исходной карточки.
+        self.assertEqual(target.brand, 'Nikkor')
+        self.assertEqual(target.condition, 'good')
+        self.assertEqual(target.rating, 4)
+        # Непустые поля цели не тронуты; заметки и теги дополнены.
+        self.assertEqual(target.mount, 'Nikon F')
+        self.assertEqual(target.notes, 'куплен б/у\n\nрезкий')
+        self.assertEqual(target.tags, ['портрет', 'любимый'])
+
+        rows = build_overview(self.user, 'camera')
+        self.assertEqual([row['name'] for row in rows], ['Nikon 85/1.8'])
+        self.assertEqual(rows[0]['count'], 2)
+
+    def test_history_row_merged_into_existing_card(self):
+        Scan.objects.create(
+            user=self.user,
+            scan_date=date(2026, 2, 1),
+            camera='Nikon FM-2',
+            film='HP5',
+        )
+        target = Camera.objects.create(
+            user=self.user, name='Nikon FM2', brand='Nikon'
+        )
+
+        response = self.merge(source_name='Nikon FM-2', target_name='Nikon FM2')
+
+        self.assertEqual(response.status_code, 200, response.data)
+        scan = Scan.objects.get(user=self.user)
+        self.assertEqual(scan.camera, 'Nikon FM2')
+        target.refresh_from_db()
+        self.assertEqual(target.name, 'Nikon FM2')
+        rows = build_overview(self.user, 'camera')
+        self.assertEqual([row['name'] for row in rows], ['Nikon FM2'])
+        self.assertEqual(rows[0]['count'], 1)
+        self.assertEqual(rows[0]['card'].pk, target.pk)
+
+    def test_source_card_is_renamed_when_target_has_no_card(self):
+        Scan.objects.create(
+            user=self.user,
+            scan_date=date(2026, 3, 1),
+            camera='Nikon 85/1.8',
+            film='HP5',
+        )
+        source = Camera.objects.create(
+            user=self.user,
+            name='Nikkor 85 1.8',
+            brand='Nikkor',
+            notes='моя заметка',
+            rating=5,
+        )
+
+        response = self.merge(
+            source_name='Nikkor 85 1.8', target_name='Nikon 85/1.8'
+        )
+
+        self.assertEqual(response.status_code, 200, response.data)
+        source.refresh_from_db()
+        self.assertEqual(source.name, 'Nikon 85/1.8')
+        self.assertEqual(source.brand, 'Nikkor')
+        self.assertEqual(source.notes, 'моя заметка')
+        rows = build_overview(self.user, 'camera')
+        self.assertEqual([row['name'] for row in rows], ['Nikon 85/1.8'])
+        self.assertEqual(rows[0]['card'].pk, source.pk)
+
+    def test_lens_merge_replaces_only_the_matching_token(self):
+        Scan.objects.create(
+            user=self.user,
+            scan_date=date(2026, 4, 1),
+            camera='Nikon FM2',
+            lenses='Nikkor 85 1.8, Nikon 50/1.4',
+            film='HP5',
+        )
+        Lens.objects.create(user=self.user, name='Nikon 85/1.8')
+
+        response = self.merge(
+            kind='lens',
+            source_name='Nikkor 85 1.8',
+            target_name='Nikon 85/1.8',
+        )
+
+        self.assertEqual(response.status_code, 200, response.data)
+        scan = Scan.objects.get(user=self.user)
+        self.assertEqual(scan.lenses, 'Nikon 85/1.8, Nikon 50/1.4')
+
+    def test_developer_merge_updates_scans_drafts_recipes_and_products(self):
+        chemical_type = ChemicalType.objects.create(name='Проявитель')
+        Scan.objects.create(
+            user=self.user,
+            scan_date=date(2026, 5, 1),
+            film='HP5',
+            developer='D-76H',
+        )
+        ScanDraft.objects.create(
+            user=self.user,
+            scan_date=date(2026, 5, 2),
+            film='HP5',
+            developer='D-76H',
+        )
+        recipe = UserRecipe.objects.create(
+            user=self.user,
+            name='HP5 + D-76H',
+            film_name='HP5',
+            developer_name='D-76H',
+        )
+        product = ChemicalProduct.objects.create(
+            user=self.user,
+            name='D-76H',
+            chemical_type=chemical_type,
+            initial_quantity=Decimal('1000'),
+        )
+        source = DeveloperCard.objects.create(
+            user=self.user, name='D-76H', notes='старая заметка', rating=3
+        )
+        target = DeveloperCard.objects.create(
+            user=self.user, name='Kodak D-76', rating=5, tags=['классика']
+        )
+
+        response = self.merge(
+            kind='developer',
+            source_name='D-76H',
+            target_name='Kodak D-76',
+        )
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(
+            Scan.objects.get(user=self.user).developer, 'Kodak D-76'
+        )
+        self.assertEqual(
+            ScanDraft.objects.get(user=self.user).developer, 'Kodak D-76'
+        )
+        recipe.refresh_from_db()
+        product.refresh_from_db()
+        self.assertEqual(recipe.developer_name, 'Kodak D-76')
+        self.assertEqual(product.name, 'Kodak D-76')
+        self.assertFalse(DeveloperCard.objects.filter(pk=source.pk).exists())
+        target.refresh_from_db()
+        self.assertEqual(target.rating, 5)
+        self.assertEqual(target.notes, 'старая заметка')
+        self.assertEqual(target.tags, ['классика'])
+
+    def test_rejects_same_names_unknown_kind_and_missing_rows(self):
+        Camera.objects.create(user=self.user, name='Nikon FM2')
+
+        same = self.merge(
+            source_name='Nikon FM2', target_name='  nikon   fm2 '
+        )
+        self.assertEqual(same.status_code, 400)
+        bad_kind = self.merge(
+            kind='spaceship', source_name='Nikon FM2', target_name='Nikon FM2b'
+        )
+        self.assertEqual(bad_kind.status_code, 400)
+        missing_source = self.merge(
+            source_name='Нет такого', target_name='Nikon FM2'
+        )
+        self.assertEqual(missing_source.status_code, 404)
+        missing_target = self.merge(
+            source_name='Nikon FM2', target_name='А этого нет'
+        )
+        self.assertEqual(missing_target.status_code, 404)
+        empty_target = self.merge(source_name='Nikon FM2', target_name=' ')
+        self.assertEqual(empty_target.status_code, 400)
+
+    def test_other_users_rows_and_cards_are_untouched(self):
+        other = User.objects.create_user(
+            username='neighbour', password='secret123'
+        )
+        UserRecipe.objects.filter(user=other).delete()
+        Scan.objects.create(
+            user=other,
+            scan_date=date(2026, 6, 1),
+            camera='Nikkor 85 1.8',
+            film='HP5',
+        )
+        other_card = Camera.objects.create(user=other, name='Nikkor 85 1.8')
+
+        Scan.objects.create(
+            user=self.user,
+            scan_date=date(2026, 6, 2),
+            camera='Nikkor 85 1.8',
+            film='HP5',
+        )
+        Camera.objects.create(user=self.user, name='Nikon 85/1.8')
+
+        response = self.merge(
+            source_name='Nikkor 85 1.8', target_name='Nikon 85/1.8'
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(Scan.objects.get(user=other).camera, 'Nikkor 85 1.8')
+        self.assertTrue(Camera.objects.filter(pk=other_card.pk).exists())
+        self.assertEqual(
+            Scan.objects.get(user=self.user).camera, 'Nikon 85/1.8'
+        )
 

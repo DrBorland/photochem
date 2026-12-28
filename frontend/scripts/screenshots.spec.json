@@ -72,6 +72,21 @@
       "clip": { "union": ["#knowledge-table thead th:first-child", "#knowledge-table tbody tr:has(.btn-link) td:first-child"], "padding": 8 }
     },
     {
+      "file": "knowledge-merge-dialog.png",
+      "url": "/knowledge/cameras",
+      "actions": [
+        { "waitFor": "#knowledge-table tbody tr" },
+        {
+          "eval": "(() => { const rows = [...document.querySelectorAll('#knowledge-table tbody tr')]; const row = rows.find((tr) => (tr.querySelector('td .fw-semibold')?.innerText || '').trim() === 'Nikon FM2'); if (!row) return false; const merge = row.querySelector('button.btn-outline-secondary'); if (!merge) return false; merge.click(); return true; })()",
+          "after": 500
+        },
+        { "waitFor": ".modal.show #mergeTargetSelect", "timeout": 8000 },
+        { "select": { "selector": "#mergeTargetSelect", "value": "nikon fm2 black" } },
+        { "wait": 600 }
+      ],
+      "clip": { "selector": ".modal.show .modal-content", "padding": 8 }
+    },
+    {
       "file": "knowledge-rename.png",
       "url": "/knowledge/cameras",
       "actions": [

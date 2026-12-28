@@ -11,7 +11,7 @@ For example, the Nikon FM2 card records the brand, mount, serial number, conditi
 - **Remember your own experience.** Which film pushes well, which developer gives soft shadows, how a particular camera behaves.
 - **Find things quickly.** Instead of scrolling through old entries, filter films by ISO and stock on hand, or find a favourite lens by tag.
 - **Do not type names twice.** Everything that already appears in the scan catalog, recipes and drafts shows up in the lists automatically. A card only adds information to that row.
-- **Keep names tidy.** If the same item was written in two ways, you can merge the card with the history spelling; renaming can update related records.
+- **Keep names tidy.** If the same item was written in two ways, you can merge the card with the history spelling, merge any two rows by hand, or update related records while renaming.
 
 ## Sections
 
@@ -95,7 +95,7 @@ All links from the scan catalog, recipes and film inventory lead to the exact ca
 ## Filling in a card
 
 1. Open the section you need: **Cameras**, **Lenses**, **Developers**, **Films** or **Labs**.
-2. Find the history row and click the fill-in button in the row — or create a new card with **“Add card”**.
+2. Find the history row and click the fill-in button in the row — or create a new card with **“Add”**.
 3. Fill in what matters to you. The only required field is the **name**; everything else can be added gradually.
 4. Save the card.
 
@@ -170,7 +170,11 @@ If you do not want to touch history, clear the checkbox — but then the list ma
 
 ### If one item is written two ways
 
-When a card name is fully contained in a history name (for example, “Nikon Nikkor 28-105 mm” and “Nikkor 28-105 mm”, or “Maxilab” and “Maxilab, St Petersburg”), the row offers **“Merge with «…»”**. One click renames the card and its related records to the history spelling; notes, rating and tags are kept. Useful for tidying up after old records or an import.
+When a card name is fully contained in a history name (for example, “Nikon Nikkor 28-105 mm” and “Nikkor 28-105 mm”, or “Maxilab” and “Maxilab, St Petersburg”), the row shows a **“Merge with «…»”** button. One click renames the card and its related records to the history spelling; notes, rating and tags are kept. Useful for tidying up after old records or an import.
+
+If the names are not nested (for example, “Nikkor 85 1.8” and “Nikon 85/1.8”), click the merge button in the actions column (merge icon, tooltip **“Merge with…”**). In the dialog you can filter the list, pick the target row and preview which names will be merged. Related records (scans, drafts, recipes, stock or chemistry) are renamed to the selected name and the rows collapse into one. If both rows have cards, the selected card is kept: empty fields are filled from the source card, notes are appended, tags are combined, and the rating comes from the source if the target had none.
+
+![Merge duplicates dialog](images/knowledge-merge-dialog.png)
 
 ![Merging a card with history](images/knowledge-merge.png)
 
@@ -196,7 +200,7 @@ Names from cards and history feed the autocomplete in scan and recipe forms — 
 
 - **You got a new film.** Add it to the inventory section to track rolls and expiry dates. Once the film appears in a scan or recipe, its row shows up in the knowledge base and ISO, colour and type come from the stock entry. If you want to record impressions right away, create a card manually.
 - **You are preparing for a shoot.** Open “Films” and filter by ISO, colour and stock — you can see at once what is available and what is time to buy.
-- **You are tidying up old records.** Fix names on cards with related records updated; if “Merge with…” appears in the list, click it to join two spellings.
+- **You are tidying up old records.** Fix names on cards with related records updated; if there are two spellings of the same item, use the “Merge with «…»” button in the row or click the merge button in the actions column and pick the other row.
 - **You are looking for a favourite developer or film.** Give it a rating and tags (for example, “favourite”, “portrait”, “push”), then filter by stars or tag.
 - **You want to move the reference.** Export each section to Excel, then load the files through “Import” in the new place.
 

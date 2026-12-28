@@ -110,9 +110,15 @@ formulas and dilutions in its notes.
   `ChemicalProduct.name`; for a film — scans, drafts, recipes and
   `FilmStock.name`; for cameras/lenses — scans. Replacement is exact, by
   `name_key`.
-- **Merge suggestion:** when a card name is fully contained in a history name,
-  the row offers “Merge with «…»”; the card and related records are renamed to
-  the history spelling.
+- **Merge button in the row:** when a card name is fully contained in a history
+  name, the row shows a “Merge with «…»” button; the card and related records
+  are renamed to the history spelling.
+- **Manual merge:** the actions column has a merge button (“Merge with…”),
+  which picks a second row from the list — also for names that are not nested
+  (“Nikkor 85 1.8” ↔ “Nikon 85/1.8”). `POST /api/knowledge/merge/` with
+  `source_name` + `target_name` renames related records and merges the cards:
+  the target wins (empty fields are filled from the source, notes are appended,
+  tags are combined) and the extra card is deleted.
 - **Bidirectional prefill:** a new film card prefills ISO/colour/type from
   `FilmStock`; the stock form (`/films/new`) autocompletes from cards and
   prefills those fields without overwriting user edits.

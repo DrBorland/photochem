@@ -26,6 +26,7 @@ from .models import (
     Lens,
     normalize_knowledge_name,
 )
+from .merge_service import MODELS as MERGE_MODELS, merge_knowledge_names
 from .reference_service import build_reference_overview, build_reference_summary
 from .rename_service import rename_knowledge_value
 from .serializers import (
@@ -378,33 +379,37 @@ class KnowledgeSuggestionsView(APIView):
 
 
 class KnowledgeMergeView(APIView):
-    """Объединение карточки с похожим названием из истории.
+    """Объединение дублей в базе знаний — два режима.
 
-    За один запрос переименовывает связанные записи (сканы, черновики,
-    рецепты, запасы и т. п.) и саму карточку — без промежуточного состояния,
-    когда карточка уже переименована, а история ещё нет.
+    * ``card_id`` + ``target_name`` — карточка переименовывается в подсказанное
+      название из истории (кнопка «Объединить с «…»»);
+    * ``source_name`` + ``target_name`` — ручное слияние двух произвольных
+      строк списка, в том числе без вложенности названий («Nikkor 85 1.8» и
+      «Nikon 85/1.8»): связанные записи переименовываются, карточки
+      объединяются, лишняя строка исчезает.
+
+    Оба режима атомарны: нет промежуточного состояния, когда карточка уже
+    переименована, а история ещё нет.
     """
 
     permission_classes = [permissions.IsAuthenticated]
 
-    CONFIG = {
-        'camera': (Camera, 'camera'),
-        'lens': (Lens, 'lenses'),
-        'developer': (DeveloperCard, 'developer'),
-        'film': (FilmCard, 'film'),
-        'lab': (LabCard, 'lab'),
-    }
+    CONFIG = MERGE_MODELS
 
     def post(self, request):
         kind = request.data.get('kind')
-        card_id = request.data.get('card_id')
-        target_name = (request.data.get('target_name') or '').strip()
-
         if kind not in self.CONFIG:
             return Response(
                 {'error': f'Unsupported kind: {kind!r}'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        source_name = (request.data.get('source_name') or '').strip()
+        if source_name:
+            return self._merge_rows(request, kind, source_name)
+
+        card_id = request.data.get('card_id')
+        target_name = (request.data.get('target_name') or '').strip()
         if not target_name:
             return Response(
                 {'error': 'target_name must not be empty'},
@@ -446,6 +451,28 @@ class KnowledgeMergeView(APIView):
                 'details': rename_result['details'],
             }
         )
+
+    def _merge_rows(self, request, kind, source_name):
+        """Ручное слияние: исходная строка -> выбранная цель."""
+        target_name = (request.data.get('target_name') or '').strip()
+        if not target_name:
+            return Response(
+                {'error': 'target_name must not be empty'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            result = merge_knowledge_names(
+                request.user, kind, source_name, target_name
+            )
+        except ValueError as e:
+            return Response(
+                {'error': str(e)}, status=status.HTTP_400_BAD_REQUEST
+            )
+        except LookupError as e:
+            return Response(
+                {'error': str(e)}, status=status.HTTP_404_NOT_FOUND
+            )
+        return Response(result)
 
 
 class KnowledgeRenameView(APIView):

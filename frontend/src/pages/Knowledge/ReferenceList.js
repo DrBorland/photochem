@@ -13,6 +13,7 @@ import {
   BiEdit,
   BiFilm,
   BiFilter,
+  BiGitMerge,
   BiLinkExternal,
   BiPalette,
   BiPlusCircle,
@@ -33,6 +34,7 @@ import { useFileExport } from "../../hooks/useFileExport";
 import Loader from "../../components/Loader";
 import DataUnavailable from "../../components/DataUnavailable";
 import ConfirmModal from "../../components/ConfirmModal";
+import KnowledgeMergeModal from "../../components/KnowledgeMergeModal";
 import ImportKnowledgeModal from "../../components/ImportKnowledgeModal";
 import HelpLink from "../../components/HelpLink";
 import MarkdownNote from "../../components/MarkdownNote";
@@ -40,6 +42,7 @@ import DataTable, {
   actionsColumn,
   DeleteAction,
   EditAction,
+  MergeAction,
   TableActions,
 } from "../../components/DataTable";
 import MultiSelectDropdown from "../../components/MultiSelectDropdown";
@@ -139,6 +142,9 @@ const ReferenceList = ({ kind = "developer" }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [showImportModal, setShowImportModal] = useState(false);
+  // Ручное слияние дублей: исходная строка и признак отправки запроса.
+  const [mergeSource, setMergeSource] = useState(null);
+  const [isMerging, setIsMerging] = useState(false);
   const { isExporting, exportProgress, exportFile } = useFileExport();
 
   usePageTitle(`knowledge.tabs.${kind}`);
@@ -457,6 +463,28 @@ const ReferenceList = ({ kind = "developer" }) => {
     } catch (error) {
       console.error("Ошибка объединения:", error);
       toast.error(t("knowledge.reference.messages.mergeError"));
+    }
+  };
+
+  // Ручное слияние двух строк (названия не вложены друг в друга):
+  // связанные записи и карточки объединяет бэкенд одним запросом.
+  const handleRowMerge = async (targetRow) => {
+    if (!mergeSource || !targetRow) return;
+    setIsMerging(true);
+    try {
+      await api.post(`${KNOWLEDGE_API}merge/`, {
+        kind,
+        source_name: mergeSource.name,
+        target_name: targetRow.name,
+      });
+      toast.success(t("knowledge.merge.done", { name: targetRow.name }));
+      setMergeSource(null);
+      loadData();
+    } catch (error) {
+      console.error("Ошибка объединения:", error);
+      toast.error(t("knowledge.reference.messages.mergeError"));
+    } finally {
+      setIsMerging(false);
     }
   };
 
@@ -871,19 +899,33 @@ const ReferenceList = ({ kind = "developer" }) => {
               state={returnTo}
               title={t("actions.edit")}
             />
+            {rows.length > 1 && (
+              <MergeAction
+                onClick={() => setMergeSource(row)}
+                title={t("knowledge.merge.action")}
+              />
+            )}
             <DeleteAction
               onClick={() => setConfirmDelete(row)}
               title={t("actions.delete")}
             />
           </TableActions>
         ) : (
-          <Link
-            to={detailPath(row)}
-            state={returnTo}
-            className="btn btn-sm btn-outline-primary w-auto"
-          >
-            {t("knowledge.fillCard")}
-          </Link>
+          <TableActions>
+            <Link
+              to={detailPath(row)}
+              state={returnTo}
+              className="btn btn-sm btn-outline-primary w-auto"
+            >
+              {t("knowledge.fillCard")}
+            </Link>
+            {rows.length > 1 && (
+              <MergeAction
+                onClick={() => setMergeSource(row)}
+                title={t("knowledge.merge.action")}
+              />
+            )}
+          </TableActions>
         ),
     }),
   ];
@@ -937,7 +979,7 @@ const ReferenceList = ({ kind = "developer" }) => {
             className="btn btn-primary text-nowrap flex-shrink-0"
           >
             <BiPlusCircle className="me-2" />
-            {t("knowledge.reference.addCard")}
+            {t("actions.add")}
           </Link>
         </div>
       </div>
@@ -1247,14 +1289,20 @@ const ReferenceList = ({ kind = "developer" }) => {
                           to={editPath(row)}
                           state={returnTo}
                           className="btn btn-sm btn-outline-primary"
-                          title={
-                            card
-                              ? t("actions.edit")
-                              : t("knowledge.reference.addCard")
-                          }
+                          title={card ? t("actions.edit") : t("actions.add")}
                         >
                           {card ? <BiEdit /> : <BiPlusCircle />}
                         </Link>
+                        {rows.length > 1 && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-secondary"
+                            title={t("knowledge.merge.action")}
+                            onClick={() => setMergeSource(row)}
+                          >
+                            <BiGitMerge />
+                          </button>
+                        )}
                         {card && (
                           <button
                             type="button"
@@ -1354,6 +1402,15 @@ const ReferenceList = ({ kind = "developer" }) => {
           </div>
         </>
       )}
+
+      <KnowledgeMergeModal
+        isOpen={Boolean(mergeSource)}
+        source={mergeSource}
+        rows={rows}
+        isSaving={isMerging}
+        onClose={() => setMergeSource(null)}
+        onConfirm={handleRowMerge}
+      />
 
       <ConfirmModal
         isOpen={Boolean(confirmDelete)}

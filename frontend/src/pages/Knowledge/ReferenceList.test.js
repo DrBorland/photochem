@@ -1,5 +1,5 @@
 // frontend/src/pages/Knowledge/ReferenceList.test.js
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -422,13 +422,67 @@ describe("ReferenceList", () => {
       ).toBe(true);
     }
     fireEvent.click(
-      screen.getAllByRole("button", { name: /Объединить/ })[0]
+      screen.getAllByRole("button", {
+        name: "Объединить с «Ilford HP5 Plus 400»",
+      })[0]
     );
 
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith("/knowledge/merge/", {
         kind: "film",
         card_id: 3,
+        target_name: "Ilford HP5 Plus 400",
+      })
+    );
+  });
+
+  test("ручное слияние: строка-цель выбирается из списка", async () => {
+    api.get.mockResolvedValue({
+      data: {
+        kind: "film",
+        summary: {},
+        rows: [
+          {
+            name_key: "hp5 400",
+            name: "HP5 400",
+            count: 1,
+            counts: { scans: 1 },
+            card: { id: 3, name: "HP5 400", rating: null, tags: [], notes: "" },
+          },
+          {
+            name_key: "ilford hp5 plus 400",
+            name: "Ilford HP5 Plus 400",
+            count: 2,
+            counts: { scans: 2 },
+            card: null,
+          },
+        ],
+      },
+    });
+
+    renderPage("film");
+
+    const sourceName = (await screen.findAllByText("HP5 400"))[0];
+    const sourceRow = sourceName.closest("tr");
+    fireEvent.click(
+      within(sourceRow).getByRole("button", {
+        name: "Объединить с…",
+      })
+    );
+
+    const select = screen.getByLabelText("Объединить с");
+    expect(
+      within(select).queryByRole("option", { name: "HP5 400" })
+    ).toBeNull();
+    fireEvent.change(select, {
+      target: { value: "ilford hp5 plus 400" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Объединить" }));
+
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith("/knowledge/merge/", {
+        kind: "film",
+        source_name: "HP5 400",
         target_name: "Ilford HP5 Plus 400",
       })
     );

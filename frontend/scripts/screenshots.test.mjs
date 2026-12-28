@@ -50,6 +50,18 @@ describe("screenshots.spec.json", () => {
     }
   });
 
+  test("снимок диалога ручного слияния открывает модалку и выбирает цель", () => {
+    const shot = shotByFile("knowledge-merge-dialog.png");
+
+    expect(shot, "knowledge-merge-dialog.png").toBeTruthy();
+    expect(shot.clip?.selector).toBe(".modal.show .modal-content");
+    expect(
+      shot.actions?.some(
+        (action) => action.select?.selector === "#mergeTargetSelect"
+      )
+    ).toBe(true);
+  });
+
   test("снимки лабораторий покрывают список, форму и карточку просмотра", () => {
     for (const file of [
       "knowledge-labs.png",

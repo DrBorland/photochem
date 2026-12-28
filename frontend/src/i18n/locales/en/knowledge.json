@@ -71,6 +71,18 @@
     "fillCard": "Fill in",
     "noScans": "no entries",
     "mergeOffer": "Merge with «{{name}}»",
+    "merge": {
+      "action": "Merge with…",
+      "title": "Merge duplicates",
+      "intro": "All records named “{{source}}” will be renamed to the selected name, and the list rows will collapse into one.",
+      "targetLabel": "Merge into",
+      "searchPlaceholder": "Filter the list",
+      "noTargets": "No other names in the list",
+      "warning": "“{{source}}” → “{{target}}”: related records (scans, drafts, recipes, stock) will be renamed.",
+      "cardHint": "If both rows have cards, the selected card is kept: empty fields are filled from the source card, notes are appended and tags are combined.",
+      "confirm": "Merge",
+      "done": "Merged into “{{name}}”"
+    },
     "openInCatalog": "Open in the scan catalog",
     "exportTitle": "Export cards to XLSX",
     "importTitle": "Import cards from XLSX",
@@ -195,7 +207,6 @@
     "reference": {
       "searchPlaceholder": "Search by name, notes or tags",
       "searchPlaceholderLab": "Search by name, address or website",
-      "addCard": "Add card",
       "fromHistory": "from history",
       "formatLabel": "Format {{format}}",
       "formatStock": "{{format}} — {{count}} pcs",

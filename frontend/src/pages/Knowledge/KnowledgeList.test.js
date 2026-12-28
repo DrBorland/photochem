@@ -305,6 +305,43 @@ describe("KnowledgeList", () => {
     );
   });
 
+  test("ручное слияние: строка-цель выбирается из списка", async () => {
+    api.post.mockResolvedValue({ data: { merged: true } });
+
+    renderPage();
+    expect((await screen.findAllByText("Nikon FM2")).length).toBeGreaterThan(0);
+
+    // Открываем диалог из строки «Nikon FM2» (история без карточки):
+    // кнопка объединения — в колонке действий.
+    const sourceRow = screen.getAllByText("Nikon FM2")[0].closest("tr");
+    fireEvent.click(
+      within(sourceRow).getByRole("button", { name: "Объединить с…" })
+    );
+    // Текст диалога подставляет исходное название (а не «{{source}}»).
+    expect(
+      screen.getByText(/Все записи с названием «Nikon FM2»/)
+    ).toBeInTheDocument();
+
+    const select = screen.getByLabelText("Объединить с");
+    // Исходной строки среди целей нет.
+    expect(
+      within(select).queryByRole("option", { name: "Nikon FM2" })
+    ).toBeNull();
+
+    fireEvent.change(select, { target: { value: "nikon f3" } });
+    expect(screen.getByText(/«Nikon FM2» → «Nikon F3»/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Объединить" }));
+
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith("/knowledge/merge/", {
+        kind: "camera",
+        source_name: "Nikon FM2",
+        target_name: "Nikon F3",
+      })
+    );
+  });
+
   test("страница объективов запрашивает объективы", async () => {
     renderPage("/knowledge/lenses");
 

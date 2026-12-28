@@ -1,7 +1,7 @@
 // frontend/src/components/DataTable.js
 import { Fragment } from "react";
 import { Link } from "react-router-dom";
-import { BiDuplicate, BiEdit, BiTrash } from "react-icons/bi";
+import { BiDuplicate, BiEdit, BiGitMerge, BiTrash } from "react-icons/bi";
 
 /**
  * Таблица списка, общая для каталога сканов, плёнок, химии, техники и рецептов.
@@ -107,6 +107,7 @@ export const actionsColumn = ({ header, render }) => ({
 const ACTION_CLASSES = {
   edit: "btn btn-sm btn-outline-primary",
   copy: "btn btn-sm btn-outline-secondary",
+  merge: "btn btn-sm btn-outline-secondary",
   delete: "btn btn-sm btn-outline-danger",
 };
 
@@ -141,6 +142,17 @@ export const CopyAction = ({ to, state, title, onClick }) =>
       <BiDuplicate />
     </button>
   );
+
+export const MergeAction = ({ onClick, title }) => (
+  <button
+    type="button"
+    className={ACTION_CLASSES.merge}
+    title={title}
+    onClick={onClick}
+  >
+    <BiGitMerge />
+  </button>
+);
 
 export const DeleteAction = ({ onClick, title }) => (
   <button
