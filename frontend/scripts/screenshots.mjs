@@ -266,10 +266,31 @@ export const fillExpression = ({ selector, value, values }) => {
   })()`;
 };
 
+// Куки из ответа логина: приложение делит Django-сессию с админкой (SSO),
+// поэтому JWT принимается, только пока активна сессия того же пользователя.
+// `sessionid` (httpOnly) нужно положить и в браузер, и в запросы скрипта;
+// `refresh_token` — чтобы длинный прогон сам продлевал access.
+export const authCookiesFromResponse = (response) => {
+  const headers = response?.headers;
+  const list =
+    typeof headers?.getSetCookie === "function"
+      ? headers.getSetCookie()
+      : [headers?.get?.("set-cookie")].filter(Boolean);
+  const cookies = {};
+  for (const raw of list) {
+    const text = String(raw);
+    for (const name of ["refresh_token", "sessionid"]) {
+      const match = new RegExp(`(?:^|,\\s*)${name}=([^;]+)`).exec(text);
+      if (match) cookies[name] = match[1];
+    }
+  }
+  return cookies;
+};
+
 // Логин по паролю: POST /api/token/ — тот же путь, что у формы входа
 // приложения. Возвращает объект в формате файла токена:
-// {access, refresh, username}. Нужен, чтобы ручная съёмка не требовала
-// запускать Django из консоли и выпускать токен вручную.
+// {access, refresh, username, sessionId}. Нужен, чтобы ручная съёмка не
+// требовала запускать Django из консоли и выпускать токен вручную.
 export const loginForToken = async (baseUrl, credentials) => {
   const separator = String(credentials).indexOf(":");
   if (separator <= 0) {
@@ -293,10 +314,15 @@ export const loginForToken = async (baseUrl, credentials) => {
     throw new Error("в ответе на логин нет access-токена");
   }
 
+  const cookies = authCookiesFromResponse(response);
+  const refresh = data.refresh || cookies.refresh_token || null;
+  const sessionId = cookies.sessionid || null;
+
   return {
     access: data.access,
-    refresh: data.refresh,
+    ...(refresh ? { refresh } : {}),
     username: data.username || username,
+    ...(sessionId ? { sessionId } : {}),
   };
 };
 
@@ -741,6 +767,9 @@ const apiRequest = async (baseUrl, token, method, path, body) => {
     method,
     headers: {
       Authorization: `Bearer ${token.access}`,
+      // SSO: JWT принимается только при активной Django-сессии того же
+      // пользователя — без cookie запрос получит 401.
+      ...(token.sessionId ? { Cookie: `sessionid=${token.sessionId}` } : {}),
       "Content-Type": "application/json",
     },
     body: body ? JSON.stringify(body) : undefined,
@@ -762,7 +791,7 @@ const help = () => {
                         профиле на время прогона и возвращается после
   --no-profile-language не трогать язык профиля
   --theme <light|dark>  тема для снимков без явной темы в спеке
-  --token-file <файл>   JSON с access/refresh (см. scripts/README.md)
+  --token-file <файл>   JSON с access/refresh/sessionId (см. scripts/README.md)
   --login <user:пароль> залогиниться через POST /api/token/ и снимать от имени
                         этого пользователя (проще, чем выпускать токен руками)
   --base-url <url>      адрес приложения (по умолчанию из спека или localhost:3000)
@@ -838,6 +867,13 @@ const main = async () => {
       console.warn(
         `Access-токену осталось ${left} мин. Перевыпустите его (см. scripts/README.md), ` +
           "иначе снимки будут с пустыми списками."
+      );
+    }
+    if (!token.sessionId) {
+      console.warn(
+        "В токене нет sessionId — API требует активную сессию браузера (SSO), " +
+          "запросы получат 401. Используйте --login или выпустите токен с sessionId " +
+          "(см. scripts/README.md)."
       );
     }
   }
@@ -919,6 +955,19 @@ const main = async () => {
       await page.send("Network.setCookie", {
         name: "refresh_token",
         value: token.refresh,
+        url: baseUrl,
+        path: "/",
+        httpOnly: true,
+        secure: baseUrl.startsWith("https"),
+        sameSite: "Lax",
+      });
+    }
+    // Сессия браузера, общая с /admin/ (SSO): без неё API отвечает 401 на
+    // каждый запрос с JWT, и вместо данных в кадр попадёт экран входа.
+    if (token?.sessionId) {
+      await page.send("Network.setCookie", {
+        name: "sessionid",
+        value: token.sessionId,
         url: baseUrl,
         path: "/",
         httpOnly: true,

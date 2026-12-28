@@ -88,10 +88,15 @@ FM2» из сида, `knowledge-lab-form.png` и `knowledge-lab-detail.png` — 
 - Refresh-токен приложение дополнительно держит в httpOnly-куке
   `refresh_token`: её ставит `POST /api/token/`, и по ней SPA обновляет access
   через `POST /api/token/refresh/`, когда 10-минутный access истёк.
+- Приложение делит Django-сессию с `/admin/` (SSO): запросы с JWT принимаются,
+  только пока активна сессия того же пользователя (кука `sessionid`,
+  httpOnly). Без неё API отвечает 401, даже если токен валиден. `--login`
+  забирает `refresh_token` и `sessionid` из `Set-Cookie` ответа
+  `POST /api/token/`, а файл токена должен содержать поле `sessionId`.
 - Значит скрипту нужны три вещи, и он делает их сам, как только получает
   токен: положить JSON в `localStorage.access_token`, записать `username`
-  (навбар показывает имя) и поставить куку `refresh_token`, чтобы длинный
-  прогон не упирался в истёкший access.
+  (навбар показывает имя) и поставить куки `refresh_token` и `sessionid`,
+  чтобы длинный прогон жил с активной сессией и не упирался в истёкший access.
 
 Без токена скрипт снимает как анонимный посетитель: авторизованные адреса
 редиректят на `/login`, и в кадр попадает форма входа или пустой список — такие
@@ -104,7 +109,7 @@ FM2» из сида, `knowledge-lab-form.png` и `knowledge-lab-detail.png` — 
 |---|---|---|
 | Скрипт «одной командой» | обычный случай | `frontend\scripts\make-screenshots.cmd` — токен выпускает сам, пароль не нужен |
 | `--login пользователь:пароль` | снимаете вручную и пароль знаете | `node scripts/screenshots.mjs --login admin:change_me` — тот же `POST /api/token/`, что у формы входа |
-| `--token-file <json>` | пароля нет, нужен другой пользователь, CI | файл `{"access": "...", "refresh": "...", "username": "..."}` |
+| `--token-file <json>` | пароля нет, нужен другой пользователь, CI | файл `{"access": "...", "refresh": "...", "username": "...", "sessionId": "..."}` |
 
 Пароль по умолчанию — `SUPERUSER_PWD` из `backend/photochem_backend/.env`: при
 первом `migrate` из него создаётся суперпользователь `SUPERUSER_USERNAME`.
@@ -158,17 +163,22 @@ frontend\scripts\make-screenshots.cmd -KeepServers    # не гасить сер
 
 ```bash
 cd backend
-./venv/Scripts/python.exe -c "import os,json,django;os.environ.setdefault('DJANGO_SETTINGS_MODULE','photochem_backend.settings');django.setup();from django.contrib.auth import get_user_model;from rest_framework_simplejwt.tokens import RefreshToken;u=get_user_model().objects.get(username='admin');r=RefreshToken.for_user(u);open(os.path.join(os.environ['TEMP'],'photochem_token.json'),'w').write(json.dumps({'access':str(r.access_token),'refresh':str(r),'username':u.username},ensure_ascii=False));print('ok')"
+./venv/Scripts/python.exe -c "import os,json,django;os.environ.setdefault('DJANGO_SETTINGS_MODULE','photochem_backend.settings');django.setup();from importlib import import_module;from django.conf import settings as s;from django.contrib.auth import get_user_model,SESSION_KEY,BACKEND_SESSION_KEY,HASH_SESSION_KEY;from rest_framework_simplejwt.tokens import RefreshToken;u=get_user_model().objects.get(username='admin');r=RefreshToken.for_user(u);sess=import_module(s.SESSION_ENGINE).SessionStore();sess[SESSION_KEY]=str(u.pk);sess[BACKEND_SESSION_KEY]='django.contrib.auth.backends.ModelBackend';sess[HASH_SESSION_KEY]=u.get_session_auth_hash();sess.create();open(os.path.join(os.environ['TEMP'],'photochem_token.json'),'w').write(json.dumps({'access':str(r.access_token),'refresh':str(r),'username':u.username,'sessionId':sess.session_key},ensure_ascii=False));print('ok')"
 ```
 
+Сессия хранится в Redis (`SESSION_ENGINE = cached`), поэтому Redis должен быть
+запущен — скрипт `make-screenshots` и `--login` делают то же самое сами.
 Запускать **из `backend/`** — иначе получите
 `ModuleNotFoundError: photochem_backend`. Файл по умолчанию —
 `<tmp>/photochem_token.json`, другой путь задаётся `--token-file` или
 `PHOTOCHEM_TOKEN_FILE`. Формат:
 
 ```json
-{ "access": "eyJ…", "refresh": "eyJ…", "username": "admin" }
+{ "access": "eyJ…", "refresh": "eyJ…", "username": "admin", "sessionId": "…" }
 ```
+
+`sessionId` — ключ Django-сессии (значение куки `sessionid`), без него JWT не
+принимается: приложение и `/admin/` делят одну сессию браузера.
 
 ### Сроки жизни и ротация
 
@@ -194,6 +204,7 @@ cd backend
 | «Access-токену осталось N мин» | токен старый | выпустить новый |
 | В навбаре «Войти», списки пустые | токен протух или не тот пользователь | новый токен; проверить `username` в файле |
 | «Не удалось переключить язык профиля: GET /profile/ → HTTP 401» | токен не работает | новый токен (иначе английские снимки будут русскими) |
+| «В токене нет sessionId …» и все запросы 401 при валидном токене | SSO: JWT работает только с активной сессией браузера | `--login` или выпустите токен с `sessionId` (см. выше) |
 | «Не удалось выпустить токен», `ModuleNotFoundError: photochem_backend` | команда запущена не из `backend/` | `cd backend` перед командой или `--login` |
 | Снимок есть, но данных нет | сид не запускался, база пустая | `manage.py seed_demo --data-lang ru` (или `en`) |
 

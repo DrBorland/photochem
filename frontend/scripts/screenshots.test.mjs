@@ -7,6 +7,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 
 import spec from "./screenshots.spec.json";
 import {
+  authCookiesFromResponse,
   buildClipExpression,
   deriveOutDir,
   fillExpression,
@@ -274,5 +275,67 @@ describe("loginForToken", () => {
     await expect(loginForToken("http://localhost:3000", "admin")).rejects.toThrow(
       "пользователь:пароль"
     );
+  });
+
+  // Приложение делит Django-сессию с админкой (SSO): без sessionid JWT не
+  // принимается, а refresh теперь приходит только кукой (в теле — access).
+  test("берёт refresh и sessionid из кук ответа (SSO)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ access: "a" }),
+        headers: {
+          getSetCookie: () => [
+            "refresh_token=r; Path=/; HttpOnly; SameSite=Lax",
+            "sessionid=sess123; Path=/; HttpOnly; SameSite=Lax",
+          ],
+        },
+      }))
+    );
+
+    const token = await loginForToken("http://localhost:3000", "admin:p@ss");
+
+    expect(token).toEqual({
+      access: "a",
+      refresh: "r",
+      username: "admin",
+      sessionId: "sess123",
+    });
+  });
+});
+
+describe("authCookiesFromResponse", () => {
+  test("достаёт refresh_token и sessionid из отдельных Set-Cookie", () => {
+    const response = {
+      headers: {
+        getSetCookie: () => [
+          "refresh_token=refresh-value; Path=/; HttpOnly; SameSite=Lax",
+          "sessionid=session-value; Path=/; HttpOnly; SameSite=Lax",
+        ],
+      },
+    };
+
+    expect(authCookiesFromResponse(response)).toEqual({
+      refresh_token: "refresh-value",
+      sessionid: "session-value",
+    });
+  });
+
+  test("переваривает склеенный заголовок set-cookie с датой в Expires", () => {
+    const response = {
+      headers: {
+        get: () => (
+          "refresh_token=refresh-value; Expires=Tue, 01 Jan 2030 00:00:00 GMT; Path=/, " +
+          "sessionid=session-value; Path=/; HttpOnly"
+        ),
+      },
+    };
+
+    expect(authCookiesFromResponse(response)).toEqual({
+      refresh_token: "refresh-value",
+      sessionid: "session-value",
+    });
   });
 });

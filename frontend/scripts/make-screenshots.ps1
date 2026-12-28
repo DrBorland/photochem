@@ -64,10 +64,21 @@ function New-Token {
 import os, json, django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'photochem_backend.settings')
 django.setup()
-from django.contrib.auth import get_user_model
+from importlib import import_module
+from django.conf import settings
+from django.contrib.auth import (
+    BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY, get_user_model,
+)
 from rest_framework_simplejwt.tokens import RefreshToken
 user = get_user_model().objects.get(username=os.environ.get('PHOTOCHEM_USER', 'admin'))
 refresh = RefreshToken.for_user(user)
+# Единая сессия браузера (SSO): JWT принимается только при активной
+# Django-сессии того же пользователя, поэтому кладём в файл её ключ.
+session = import_module(settings.SESSION_ENGINE).SessionStore()
+session[SESSION_KEY] = str(user.pk)
+session[BACKEND_SESSION_KEY] = 'django.contrib.auth.backends.ModelBackend'
+session[HASH_SESSION_KEY] = user.get_session_auth_hash()
+session.create()
 path = os.path.join(os.environ['TEMP'], 'photochem_token.json')
 with open(path, 'w', encoding='utf-8') as handle:
     json.dump({
@@ -75,6 +86,7 @@ with open(path, 'w', encoding='utf-8') as handle:
         'refresh': str(refresh),
         'token_type': 'Bearer',
         'username': user.username,
+        'sessionId': session.session_key,
     }, handle, ensure_ascii=False)
 print('токен:', path)
 '@
